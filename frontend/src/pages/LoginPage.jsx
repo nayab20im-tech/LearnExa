@@ -97,7 +97,7 @@ function LearningCompanion() {
 }
 
 export default function LoginPage({ onAuthenticated }) {
-  const [email, setEmail] = useState('');
+  const [email, setEmail] = useState(() => localStorage.getItem('rememberedEmail') || '');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(false);
@@ -117,6 +117,8 @@ export default function LoginPage({ onAuthenticated }) {
       const { data } = await api.post('/auth/login', { email, password });
       if (data.success) {
         if (data.token) localStorage.setItem('token', data.token);
+        if (rememberMe) localStorage.setItem('rememberedEmail', email);
+        else localStorage.removeItem('rememberedEmail');
         onAuthenticated(data.user);
         navigate('/dashboard', { replace: true });
       }
@@ -217,7 +219,7 @@ export default function LoginPage({ onAuthenticated }) {
                     checked={rememberMe}
                     onChange={(event) => setRememberMe(event.target.checked)}
                   />
-                  Remember me
+                  Remember email
                 </label>
                 <span>Secure sign-in</span>
               </div>
