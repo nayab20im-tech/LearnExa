@@ -171,7 +171,6 @@ const createGuestQuizSession = async (req, res, next) => {
 
     let guest = await User.findOne({
       isGuest: true,
-      guestQuizId: quiz._id,
       guestSessionKeyHash
     }).select('+guestSessionKeyHash');
 
@@ -189,6 +188,7 @@ const createGuestQuizSession = async (req, res, next) => {
       }
 
       guest.name = name;
+      guest.guestQuizId = quiz._id;
       guest.guestSessionExpiresAt = new Date(Date.now() + 6 * 60 * 60 * 1000);
       await guest.save();
     } else {
