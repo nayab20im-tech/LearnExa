@@ -272,6 +272,11 @@ function AppContent() {
             {systemRole === 'Student' && (
               <>
                 <Route
+                  path="/join"
+                  element={<GuestJoinPage currentUser={currentUser} />}
+                />
+
+                <Route
                   path="/dashboard"
                   element={
                     <StudentDashboard />
