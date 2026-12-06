@@ -17,85 +17,71 @@ import '../styles/LoginReference.css';
 
 function LearningCompanion() {
   return (
-    <svg className="learnexa-companion" viewBox="0 0 360 340" role="img" aria-label="LearnExa friendly learning robot">
+    <svg className="learnexa-companion" viewBox="0 0 360 320" role="img" aria-label="LearnExa expressive pixel-style robot mascot">
       <defs>
-        <linearGradient id="leShell" x1="0" y1="0" x2="1" y2="1">
+        <linearGradient id="lrRobotShell" x1="0" y1="0" x2="1" y2="1">
           <stop offset="0%" stopColor="#ffffff" />
-          <stop offset="100%" stopColor="#b9cde2" />
+          <stop offset="100%" stopColor="#cbd6e3" />
         </linearGradient>
-        <linearGradient id="leFace" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#182c43" />
-          <stop offset="100%" stopColor="#07111d" />
+        <linearGradient id="lrRobotEye" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#d9fbff" />
+          <stop offset="100%" stopColor="#66c8e5" />
         </linearGradient>
-        <linearGradient id="leBlue" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor="#8de9ef" />
-          <stop offset="100%" stopColor="#3d91db" />
-        </linearGradient>
-        <filter id="leEyeGlow" x="-100%" y="-100%" width="300%" height="300%">
-          <feGaussianBlur stdDeviation="4" result="blur" />
-          <feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge>
+        <filter id="lrRobotGlow" x="-100%" y="-100%" width="300%" height="300%">
+          <feGaussianBlur stdDeviation="5" result="glow" />
+          <feMerge><feMergeNode in="glow" /><feMergeNode in="SourceGraphic" /></feMerge>
         </filter>
-        <filter id="leSoftShadow" x="-50%" y="-50%" width="200%" height="200%">
-          <feGaussianBlur stdDeviation="9" />
+        <filter id="lrRobotShadow" x="-50%" y="-50%" width="200%" height="200%">
+          <feGaussianBlur stdDeviation="14" />
         </filter>
       </defs>
 
-      <ellipse cx="180" cy="303" rx="82" ry="11" fill="#000" opacity=".55" filter="url(#leSoftShadow)" />
+      <ellipse cx="180" cy="267" rx="84" ry="12" fill="#000" opacity=".72" filter="url(#lrRobotShadow)" />
 
-      <g className="companion-orbit-lines" fill="none" strokeLinecap="round">
-        <ellipse cx="180" cy="180" rx="143" ry="64" stroke="#57b9df" strokeOpacity=".28" strokeWidth="1.3" strokeDasharray="3 9" transform="rotate(-16 180 180)" />
-        <ellipse cx="180" cy="180" rx="119" ry="94" stroke="#70d6cd" strokeOpacity=".18" strokeWidth="1.2" strokeDasharray="2 10" transform="rotate(28 180 180)" />
+      <g className="robot-halo" fill="none">
+        <ellipse cx="180" cy="166" rx="142" ry="72" stroke="#54a9e8" strokeOpacity=".22" strokeWidth="1.4" strokeDasharray="2 9" transform="rotate(-14 180 166)" />
+        <ellipse cx="180" cy="166" rx="115" ry="94" stroke="#76d8d1" strokeOpacity=".16" strokeWidth="1.2" strokeDasharray="2 11" transform="rotate(28 180 166)" />
       </g>
 
-      <g className="companion-sparkles" filter="url(#leEyeGlow)">
-        <circle cx="54" cy="115" r="3.5" fill="#77d9e9" />
-        <circle cx="301" cy="132" r="3" fill="#79e1d2" />
-        <circle cx="279" cy="264" r="3.5" fill="#77b8f3" />
-        <path d="M76 62v12m-6-6h12M297 213v10m-5-5h10" stroke="#9de9e5" strokeWidth="1.7" strokeLinecap="round" />
+      <g className="robot-sparkles" filter="url(#lrRobotGlow)">
+        <circle cx="52" cy="139" r="3.5" fill="#84dafa" />
+        <circle cx="305" cy="120" r="3" fill="#8be7dd" />
+        <circle cx="282" cy="238" r="3" fill="#7ab9f4" />
+        <path d="M76 64v13m-6.5-6.5h13M294 204v12m-6-6h12" stroke="#a6eff0" strokeWidth="1.8" strokeLinecap="round" />
       </g>
 
-      <g className="companion-body">
-        <path d="M121 236c-19 3-31 18-31 39v22c0 7 6 12 13 11l24-5 9-53z" fill="#18395e" stroke="#6b9dc8" strokeWidth="3" />
-        <path d="M239 236c19 3 31 18 31 39v22c0 7-6 12-13 11l-24-5-9-53z" fill="#18395e" stroke="#6b9dc8" strokeWidth="3" />
-        <path d="M122 230c7-17 25-27 58-27s51 10 58 27l13 63c2 9-5 17-14 17H123c-9 0-16-8-14-17z" fill="url(#leShell)" stroke="#f6fbff" strokeWidth="4" />
-        <path d="M144 244c21 9 51 9 72 0" fill="none" stroke="#9bb5cf" strokeWidth="2.5" strokeLinecap="round" />
-        <rect x="158" y="236" width="44" height="35" rx="12" fill="#153e69" stroke="#5cb5d3" strokeWidth="2" />
-        <path d="M169 254l10-9 10 9-10 9z" fill="#c5f7f0" />
-        <path d="M139 307h27m28 0h27" stroke="#4b83b7" strokeWidth="4" strokeLinecap="round" />
+      <g className="robot-antenna">
+        <path d="M129 75l-8-15 9-9-6-13" fill="none" stroke="#f4f7fb" strokeWidth="7" strokeLinecap="square" strokeLinejoin="miter" />
+        <rect x="117" y="28" width="12" height="12" rx="2" fill="#fff" />
+        <circle cx="123" cy="25" r="6" fill="#7ee1eb" filter="url(#lrRobotGlow)" />
+        <path d="M133 77l10-5" stroke="#fff" strokeWidth="7" strokeLinecap="square" />
       </g>
 
-      <g className="companion-head">
-        <path d="M178 61V40c0-9 6-15 14-15s14 6 14 15v4" fill="none" stroke="#c9d9e9" strokeWidth="6" strokeLinecap="round" />
-        <circle cx="206" cy="39" r="7" fill="#81e8e0" filter="url(#leEyeGlow)" />
-        <path d="M110 117c0-33 26-59 59-59h23c33 0 59 26 59 59v55c0 40-27 68-68 68h-5c-41 0-68-28-68-68z" fill="url(#leShell)" stroke="#f8fbff" strokeWidth="4" />
-        <rect x="122" y="105" width="116" height="106" rx="35" fill="url(#leFace)" stroke="#86aecd" strokeWidth="3" />
-        <rect x="97" y="133" width="18" height="45" rx="8" fill="#6f9fc9" stroke="#c4d9ec" strokeWidth="3" />
-        <rect x="245" y="133" width="18" height="45" rx="8" fill="#6f9fc9" stroke="#c4d9ec" strokeWidth="3" />
-        <path d="M132 91c13-13 30-19 49-19s36 6 49 19" fill="none" stroke="#fff" strokeWidth="4" strokeLinecap="round" opacity=".8" />
+      <g className="robot-head">
+        <path d="M120 92h120l34 30v72l-34 32H120l-35-32v-72z"
+          fill="url(#lrRobotShell)" stroke="#f6f8fb" strokeWidth="5" strokeLinejoin="round" />
+        <path d="M126 106h108l24 22v61l-24 22H126l-24-22v-61z"
+          fill="#070a0f" stroke="#202d3d" strokeWidth="2.5" strokeLinejoin="round" />
 
-        <g className="companion-eye-set">
-          <ellipse cx="154" cy="151" rx="17" ry="21" fill="#eaf8ff" />
-          <ellipse cx="206" cy="151" rx="17" ry="21" fill="#eaf8ff" />
-          <g className="companion-gaze" filter="url(#leEyeGlow)">
-            <circle cx="154" cy="153" r="10" fill="url(#leBlue)" />
-            <circle cx="206" cy="153" r="10" fill="url(#leBlue)" />
-            <circle cx="154" cy="153" r="5" fill="#10263d" />
-            <circle cx="206" cy="153" r="5" fill="#10263d" />
-            <circle cx="151" cy="149" r="2.3" fill="#fff" />
-            <circle cx="203" cy="149" r="2.3" fill="#fff" />
+        <path d="M84 132h-13v52h13" fill="#dce5ee" stroke="#f9fbff" strokeWidth="3" strokeLinejoin="round" />
+        <path d="M276 132h13v52h-13" fill="#dce5ee" stroke="#f9fbff" strokeWidth="3" strokeLinejoin="round" />
+        <path d="M75 142h-5v32h5m215-32h5v32h-5" fill="none" stroke="#81c7e8" strokeWidth="2.5" />
+
+        <g className="robot-eye-set">
+          <rect x="128" y="135" width="47" height="46" rx="13" fill="#eaf7ff" />
+          <rect x="185" y="135" width="47" height="46" rx="13" fill="#eaf7ff" />
+          <g className="companion-gaze" filter="url(#lrRobotGlow)">
+            <circle cx="151" cy="158" r="13" fill="url(#lrRobotEye)" />
+            <circle cx="208" cy="158" r="13" fill="url(#lrRobotEye)" />
+            <circle cx="151" cy="158" r="6.5" fill="#142941" />
+            <circle cx="208" cy="158" r="6.5" fill="#142941" />
+            <circle cx="147" cy="153" r="3" fill="#fff" />
+            <circle cx="204" cy="153" r="3" fill="#fff" />
           </g>
         </g>
 
-        <path d="M165 181c8 8 22 8 30 0" fill="none" stroke="#82e6de" strokeWidth="3.5" strokeLinecap="round" filter="url(#leEyeGlow)" />
-        <circle cx="137" cy="176" r="4" fill="#73c8df" opacity=".45" />
-        <circle cx="223" cy="176" r="4" fill="#73c8df" opacity=".45" />
-      </g>
-
-      <g className="companion-book" transform="translate(0 1)">
-        <path d="M249 220c15-9 31-9 46-2v42c-15-7-31-7-46 2z" fill="#1b4979" stroke="#6ac3dc" strokeWidth="2" />
-        <path d="M249 220c-15-9-31-9-46-2v42c15-7 31-7 46 2z" fill="#edf6ff" stroke="#a2c5e3" strokeWidth="2" />
-        <path d="M249 220v42" stroke="#77a9d0" strokeWidth="2" />
-        <path d="M210 230l29 0m-29 7l29 0m14-7l29 0m-29 7l29 0" stroke="#8db3d5" strokeWidth="1.5" strokeLinecap="round" />
+        <path className="robot-smile" d="M164 190q16 13 32 0" fill="none" stroke="#8de6e4" strokeWidth="3.5" strokeLinecap="round" filter="url(#lrRobotGlow)" />
+        <path d="M118 102h124" stroke="#fff" strokeWidth="3" strokeLinecap="round" opacity=".82" />
       </g>
     </svg>
   );
