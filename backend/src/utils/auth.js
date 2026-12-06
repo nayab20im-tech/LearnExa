@@ -15,6 +15,18 @@ const generateToken = (user) =>
     { expiresIn: process.env.JWT_EXPIRES_IN || '7d' }
   );
 
+const generateGuestToken = (user, quizId) =>
+  jwt.sign(
+    {
+      id: user._id.toString(),
+      role: 'Student',
+      guest: true,
+      quizId: quizId.toString(),
+    },
+    process.env.JWT_SECRET,
+    { expiresIn: '6h' }
+  );
+
 const setAuthCookie = (res, token) => {
   res.cookie('token', token, cookieOptions());
 };
@@ -34,10 +46,13 @@ const serializeUser = (user) => ({
   department: user.department || null,
   profileImage: user.profileImage || null,
   avatar: user.avatar || null,
+  isGuest: Boolean(user.isGuest),
+  guestQuizId: user.isGuest ? user.guestQuizId : null,
 });
 
 module.exports = {
   generateToken,
+  generateGuestToken,
   setAuthCookie,
   clearAuthCookie,
   serializeUser,
