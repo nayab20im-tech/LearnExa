@@ -100,7 +100,7 @@ export default function LoginPage({ onAuthenticated }) {
   const [email, setEmail] = useState(() => localStorage.getItem('rememberedEmail') || '');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
-  const [rememberMe, setRememberMe] = useState(false);
+  const [rememberMe, setRememberMe] = useState(() => Boolean(localStorage.getItem('rememberedEmail')));
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
