@@ -38,3 +38,16 @@ h1, h2, h3, h4, h5, h6,
   html, body { font-size: 14px; }
   .app-page { padding-inline: 16px; }
 }
+
+
+/* Keep the editorial serif display treatment from the visual reference,
+   while body copy, navigation and controls use the restrained LMS sans-serif. */
+.le-home .le-hero-copy h1,
+.le-home .le-about-copy h2,
+.le-home .le-story-copy h2,
+.le-home .le-platform-band h2,
+.le-home .le-final-copy h2 {
+  font-family: Georgia, 'Times New Roman', serif !important;
+  font-weight: 500 !important;
+  letter-spacing: -.04em !important;
+}
