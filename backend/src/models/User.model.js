@@ -51,6 +51,12 @@ const userSchema = new mongoose.Schema(
       default: null,
     },
 
+    guestSessionKeyHash: {
+      type: String,
+      default: null,
+      select: false,
+    },
+
     guestSessionExpiresAt: {
       type: Date,
       default: null,
