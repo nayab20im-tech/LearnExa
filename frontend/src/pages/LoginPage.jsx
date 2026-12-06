@@ -17,7 +17,7 @@ import '../styles/LoginReference.css';
 
 function LearningCompanion() {
   return (
-    <svg className="learnexa-companion" viewBox="0 0 360 320" role="img" aria-label="LearnExa expressive pixel-style robot mascot">
+    <svg className="learnexa-companion" viewBox="0 0 360 320" role="img" aria-label="LearnExa learning robot wearing a graduation cap and holding an open book">
       <defs>
         <linearGradient id="lrRobotShell" x1="0" y1="0" x2="1" y2="1">
           <stop offset="0%" stopColor="#ffffff" />
@@ -26,6 +26,10 @@ function LearningCompanion() {
         <linearGradient id="lrRobotEye" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stopColor="#d9fbff" />
           <stop offset="100%" stopColor="#66c8e5" />
+        </linearGradient>
+        <linearGradient id="lrBookCover" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#327bc0" />
+          <stop offset="100%" stopColor="#153b68" />
         </linearGradient>
         <filter id="lrRobotGlow" x="-100%" y="-100%" width="300%" height="300%">
           <feGaussianBlur stdDeviation="5" result="glow" />
@@ -36,7 +40,7 @@ function LearningCompanion() {
         </filter>
       </defs>
 
-      <ellipse cx="180" cy="267" rx="84" ry="12" fill="#000" opacity=".72" filter="url(#lrRobotShadow)" />
+      <ellipse cx="180" cy="274" rx="84" ry="12" fill="#000" opacity=".72" filter="url(#lrRobotShadow)" />
 
       <g className="robot-halo" fill="none">
         <ellipse cx="180" cy="166" rx="142" ry="72" stroke="#54a9e8" strokeOpacity=".22" strokeWidth="1.4" strokeDasharray="2 9" transform="rotate(-14 180 166)" />
@@ -48,13 +52,6 @@ function LearningCompanion() {
         <circle cx="305" cy="120" r="3" fill="#8be7dd" />
         <circle cx="282" cy="238" r="3" fill="#7ab9f4" />
         <path d="M76 64v13m-6.5-6.5h13M294 204v12m-6-6h12" stroke="#a6eff0" strokeWidth="1.8" strokeLinecap="round" />
-      </g>
-
-      <g className="robot-antenna">
-        <path d="M129 75l-8-15 9-9-6-13" fill="none" stroke="#f4f7fb" strokeWidth="7" strokeLinecap="square" strokeLinejoin="miter" />
-        <rect x="117" y="28" width="12" height="12" rx="2" fill="#fff" />
-        <circle cx="123" cy="25" r="6" fill="#7ee1eb" filter="url(#lrRobotGlow)" />
-        <path d="M133 77l10-5" stroke="#fff" strokeWidth="7" strokeLinecap="square" />
       </g>
 
       <g className="robot-head">
@@ -82,6 +79,25 @@ function LearningCompanion() {
 
         <path className="robot-smile" d="M164 190q16 13 32 0" fill="none" stroke="#8de6e4" strokeWidth="3.5" strokeLinecap="round" filter="url(#lrRobotGlow)" />
         <path d="M118 102h124" stroke="#fff" strokeWidth="3" strokeLinecap="round" opacity=".82" />
+      </g>
+
+      <g className="robot-graduation-cap">
+        <path d="M91 76l88-42 89 42-89 38z" fill="#173d6b" stroke="#7dc9e8" strokeWidth="2.6" strokeLinejoin="round" />
+        <path d="M124 88v21c34 20 79 20 111 0V88l-55 23z" fill="#0d2544" stroke="#548cb9" strokeWidth="2" />
+        <path d="M268 78v42" stroke="#f4c875" strokeWidth="3" strokeLinecap="round" />
+        <circle cx="268" cy="123" r="4.5" fill="#f4c875" />
+        <path d="M268 123l7 13" stroke="#f4c875" strokeWidth="2.5" strokeLinecap="round" />
+        <path d="M275 136l-3 7m3-7 4 7m-4-7v9" stroke="#f4c875" strokeWidth="2" strokeLinecap="round" />
+      </g>
+
+      <g className="robot-open-book">
+        <path d="M118 224c19-10 40-10 61 1v43c-20-11-42-11-61-1z" fill="#f6fbff" stroke="#83bde1" strokeWidth="2.5" />
+        <path d="M179 225c20-11 41-11 62-1v43c-21-10-42-10-62 1z" fill="url(#lrBookCover)" stroke="#6dc6dd" strokeWidth="2.5" />
+        <path d="M179 225v43" stroke="#7ca9ce" strokeWidth="2" />
+        <path d="M127 235c13-5 26-4 39 2m-39 7c13-5 26-4 39 2m-39 7c13-5 26-4 39 2" fill="none" stroke="#8eacc8" strokeWidth="2" strokeLinecap="round" />
+        <path d="M188 237c13-5 26-5 39 0m-39 8c13-5 26-5 39 0m-39 8c13-5 26-5 39 0" fill="none" stroke="#b6e6f0" strokeWidth="1.8" strokeLinecap="round" />
+        <path d="M118 224l-8-4v42l8 6m123-44 8-4v42l-8 6" fill="#173d6b" stroke="#6aa8d3" strokeWidth="2" strokeLinejoin="round" />
+        <path d="M177 270v7" stroke="#e8bd71" strokeWidth="2" strokeLinecap="round" />
       </g>
     </svg>
   );
