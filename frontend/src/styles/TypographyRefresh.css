@@ -1,0 +1,40 @@
+/* Typography refresh: a clean academic LMS system inspired by GIFT University's restrained interface. */
+:root {
+  --lx-type-body: 'Roboto', Arial, sans-serif;
+  --lx-type-display: 'Roboto', Arial, sans-serif;
+  font-size: 15px;
+}
+html { font-size: 15px; }
+body, button, input, select, textarea {
+  font-family: 'Roboto', Arial, sans-serif !important;
+  font-size: 15px;
+  letter-spacing: 0;
+}
+h1, h2, h3, h4, h5, h6,
+.app-shell h1, .app-shell h2, .app-shell h3, .app-shell h4, .app-shell h5, .app-shell h6 {
+  font-family: 'Roboto', Arial, sans-serif !important;
+  font-weight: 700;
+  letter-spacing: -.025em;
+}
+.app-shell { font-size: 14px; line-height: 1.55; }
+.app-page { font-size: 14px; }
+.app-shell p, .app-shell li { font-size: .9rem; }
+.app-shell .form-control, .app-shell .form-select { font-size: .88rem; }
+.app-shell .btn { font-size: .84rem; }
+.app-shell .table { font-size: .84rem; }
+.app-shell .table thead th { font-size: .74rem; }
+.sidebar-container .sidebar-link { font-size: .84rem; }
+.header-title-area h1 { font-size: 1.25rem; }
+.header-title-area p { font-size: .78rem; }
+.auth-page { font-size: 14px; }
+.auth-page p { font-size: .9rem; }
+.auth-page .form-control { font-size: .9rem; }
+.lx-landing { font-family: 'Roboto', Arial, sans-serif !important; font-size: 14px; }
+.lx-landing h1, .lx-landing h2, .lx-landing h3, .lx-landing strong {
+  font-family: 'Roboto', Arial, sans-serif !important;
+  letter-spacing: -.035em;
+}
+@media (max-width: 760px) {
+  html, body { font-size: 14px; }
+  .app-page { padding-inline: 16px; }
+}
