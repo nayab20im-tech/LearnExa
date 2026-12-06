@@ -1,6 +1,7 @@
 const Quiz = require('../models/Quiz.model');
 const Question = require('../models/Question.model');
 const Subject = require('../models/Subject.model');
+const crypto = require('crypto');
 const User = require('../models/User.model');
 const Submission = require('../models/Submission.model');
 
@@ -19,6 +20,8 @@ const {
 const {
   parseQuizImport
 } = require('../utils/quizImport');
+
+const { generateGuestToken, serializeUser } = require('../utils/auth');
 
 const {
   generateUniqueAccessCode,
@@ -50,6 +53,7 @@ const resolveQuizAudienceStudents = async (subjectDoc) => {
   const assignedStudents = await User.find({
     role: 'Student',
     status: 'Active',
+    isGuest: { $ne: true },
     assignedModules: subjectDoc._id
   }).select('_id');
 
@@ -69,7 +73,8 @@ const resolveQuizAudienceStudents = async (subjectDoc) => {
 const resolveAllActiveStudents = async () => {
   const students = await User.find({
     role: 'Student',
-    status: 'Active'
+    status: 'Active',
+    isGuest: { $ne: true }
   }).select('_id');
 
   return uniqueIds(
@@ -106,6 +111,86 @@ const notifyQuizPublished = async (
     quiz._id,
     'New Quiz Published'
   );
+};
+
+/**
+ * @desc    Start a short-lived guest session after validating a quiz code
+ * @route   POST /api/quizzes/guest-access
+ * @access  Public
+ */
+const createGuestQuizSession = async (req, res, next) => {
+  try {
+    const name = String(req.body.name || '').trim().replace(/\s+/g, ' ');
+    const accessCode = normalizeAccessCode(req.body.accessCode);
+
+    if (!name || name.length < 2 || name.length > 80) {
+      return res.status(400).json({
+        success: false,
+        message: 'Enter your name (2 to 80 characters) to join this assessment.'
+      });
+    }
+
+    if (accessCode.length !== 8) {
+      return res.status(400).json({
+        success: false,
+        message: 'Enter the 8-character access code shared by your teacher.'
+      });
+    }
+
+    const quiz = await Quiz.findOne({
+      accessCode,
+      status: 'published'
+    }).select('_id title category timeLimit totalMarks expiresAt');
+
+    if (!quiz) {
+      return res.status(404).json({
+        success: false,
+        message: 'We could not find a published quiz for that code. Check it and try again.'
+      });
+    }
+
+    if (quiz.expiresAt && new Date(quiz.expiresAt) <= new Date()) {
+      return res.status(410).json({
+        success: false,
+        message: 'This quiz has expired. Ask your teacher for an active assessment.'
+      });
+    }
+
+    const guestEmail = `guest-${crypto.randomBytes(16).toString('hex')}@guest.learnexa.invalid`;
+    const guestPassword = crypto.randomBytes(32).toString('hex');
+    const guestSessionExpiresAt = new Date(Date.now() + 6 * 60 * 60 * 1000);
+
+    const guest = await User.create({
+      name,
+      email: guestEmail,
+      password: guestPassword,
+      role: 'Student',
+      status: 'Active',
+      isGuest: true,
+      guestQuizId: quiz._id,
+      guestSessionExpiresAt
+    });
+
+    const token = generateGuestToken(guest, quiz._id);
+
+    return res.status(201).json({
+      success: true,
+      message: 'Guest session ready. Your quiz is opening.',
+      token,
+      user: serializeUser(guest),
+      quiz: {
+        _id: quiz._id,
+        title: quiz.title,
+        category: quiz.category,
+        timeLimit: quiz.timeLimit,
+        totalMarks: quiz.totalMarks,
+        expiresAt: quiz.expiresAt
+      },
+      expiresAt: guestSessionExpiresAt
+    });
+  } catch (error) {
+    next(error);
+  }
 };
 
 /**
@@ -1829,6 +1914,7 @@ const uploadQuizAttachment = async (
 module.exports = {
   getQuizzes,
   getQuizById,
+  createGuestQuizSession,
   findQuizByAccessCode,
   accessQuiz,
   regenerateQuizAccessCode,
