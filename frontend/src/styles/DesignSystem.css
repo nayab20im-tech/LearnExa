@@ -14,6 +14,60 @@ body {
   color: #101d38;
 }
 
+/* Shared application foundations */
+.auth-page {
+  font-family: var(--lx-type-body);
+  font-size: 1rem;
+  line-height: 1.6;
+}
+.auth-page h1,
+.auth-page h2,
+.auth-page h3,
+.auth-page h4,
+.auth-page h5,
+.auth-page h6 {
+  font-family: var(--lx-type-display);
+}
+.app-shell {
+  font-family: var(--lx-type-body);
+  font-size: 1rem;
+  line-height: 1.6;
+  color: #101d38;
+}
+.app-page {
+  font-size: 1rem;
+}
+.app-page p {
+  line-height: 1.65;
+}
+.app-page :is(input, select, textarea) {
+  min-height: 42px;
+}
+.app-page .form-control,
+.app-page .form-select {
+  padding: .65rem .8rem;
+  border-radius: 10px;
+}
+.app-page .btn {
+  min-height: 40px;
+  padding: .55rem .9rem;
+  border-radius: 10px;
+}
+.app-page .table th,
+.app-page .table td {
+  vertical-align: middle;
+  padding: .8rem .85rem;
+}
+.sidebar-container .logo-copy strong { font-size: .98rem; }
+.sidebar-container .logo-copy small { font-size: .68rem; }
+.sidebar-container .sidebar-role-pill { font-size: .74rem; }
+.sidebar-container .sidebar-section-label { font-size: .7rem; }
+.sidebar-container .sidebar-link { font-size: .88rem; }
+.sidebar-container .sidebar-tip strong { font-size: .9rem; }
+.sidebar-container .sidebar-tip p { font-size: .78rem; line-height: 1.6; }
+.sidebar-container .logout-btn { font-size: .84rem; }
+.app-loading-copy span { font-size: .82rem; }
+
 /* Public landing page */
 .lx-landing {
   font-family: var(--lx-type-body);
@@ -305,6 +359,14 @@ body {
   outline-offset: 3px;
 }
 
+/* Shared text sizing floor: replace tiny legacy labels without inflating icons. */
+.app-shell :is(p, li, label, input, select, textarea) {
+  font-size: max(.84rem, 1em);
+}
+.app-shell small {
+  font-size: max(.72rem, 1em);
+}
+
 /* Login and registration */
 .auth-welcome-card p { font-size: .98rem; line-height: 1.8; }
 .auth-benefit-item > span { font-size: .78rem; }
@@ -406,14 +468,14 @@ body {
 .profile-menu-card small { font-size: .72rem; }
 .profile-menu .dropdown-item { font-size: .82rem; }
 
-.sidebar .logo-copy strong { font-size: .98rem; }
-.sidebar .logo-copy small { font-size: .64rem; }
-.sidebar .sidebar-role-pill { font-size: .72rem; }
-.sidebar .sidebar-section-label { font-size: .68rem; }
-.sidebar .sidebar-link { font-size: .84rem; }
-.sidebar .sidebar-tip strong { font-size: .82rem; }
-.sidebar .sidebar-tip p { font-size: .74rem; line-height: 1.6; }
-.sidebar .logout-btn { font-size: .8rem; }
+.sidebar-container .logo-copy strong { font-size: .98rem; }
+.sidebar-container .logo-copy small { font-size: .64rem; }
+.sidebar-container .sidebar-role-pill { font-size: .72rem; }
+.sidebar-container .sidebar-section-label { font-size: .68rem; }
+.sidebar-container .sidebar-link { font-size: .84rem; }
+.sidebar-container .sidebar-tip strong { font-size: .82rem; }
+.sidebar-container .sidebar-tip p { font-size: .74rem; line-height: 1.6; }
+.sidebar-container .logout-btn { font-size: .8rem; }
 
 .student-welcome-card .welcome-kicker { font-size: .72rem; }
 .student-welcome-card .welcome-live-status strong { font-size: .72rem; }
