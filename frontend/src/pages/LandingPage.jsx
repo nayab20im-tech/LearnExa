@@ -184,7 +184,9 @@ export default function LandingPage() {
                 <button className="le-primary-button" onClick={() => openLogin('Student')}>
                   Log in as a student <FaArrowRight />
                 </button>
-                <button className="le-text-button le-join-hero-link" onClick={() => navigate('/join')}><FaKey /> Join with code</button>
+                <button className="le-primary-button le-join-primary-button" onClick={() => navigate('/join')}>
+                  <FaKey /> Join a quiz with code <FaArrowRight />
+                </button>
                 <a className="le-text-button" href="#platform">Explore LearnExa <span><FaArrowRight /></span></a>
               </div>
 
