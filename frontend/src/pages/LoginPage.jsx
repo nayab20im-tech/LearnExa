@@ -90,19 +90,24 @@ function LearningCompanion() {
 export default function LoginPage({ onAuthenticated }) {
   const handleMascotPointer = (event) => {
     if (event.pointerType === 'touch') return;
-    const bounds = event.currentTarget.getBoundingClientRect();
+    const mascot = event.currentTarget.querySelector('.login-mascot-panel');
+    if (!mascot) return;
+    const bounds = mascot.getBoundingClientRect();
     const horizontal = ((event.clientX - bounds.left) / bounds.width - 0.5) * 2;
     const vertical = ((event.clientY - bounds.top) / bounds.height - 0.5) * 2;
     const clamp = (value) => Math.max(-1, Math.min(1, value));
-    event.currentTarget.style.setProperty('--gaze-x', (clamp(horizontal) * 8) + 'px');
-    event.currentTarget.style.setProperty('--gaze-y', (clamp(vertical) * 5) + 'px');
-    event.currentTarget.style.setProperty('--gaze-rotate', (clamp(horizontal) * 2) + 'deg');
+    const x = clamp(horizontal);
+    mascot.style.setProperty('--gaze-x', (x * 8) + 'px');
+    mascot.style.setProperty('--gaze-y', (clamp(vertical) * 5) + 'px');
+    mascot.style.setProperty('--gaze-rotate', (x * 2) + 'deg');
   };
 
   const resetMascotPointer = (event) => {
-    event.currentTarget.style.setProperty('--gaze-x', '0px');
-    event.currentTarget.style.setProperty('--gaze-y', '0px');
-    event.currentTarget.style.setProperty('--gaze-rotate', '0deg');
+    const mascot = event.currentTarget.querySelector('.login-mascot-panel');
+    if (!mascot) return;
+    mascot.style.setProperty('--gaze-x', '0px');
+    mascot.style.setProperty('--gaze-y', '0px');
+    mascot.style.setProperty('--gaze-rotate', '0deg');
   };
   const [email, setEmail] = useState(() => localStorage.getItem('rememberedEmail') || '');
   const [password, setPassword] = useState('');
@@ -140,8 +145,8 @@ export default function LoginPage({ onAuthenticated }) {
 
   return (
     <main className="auth-page auth-login-page login-reference-page">
-      <div className="login-reference-shell">
-        <section className="login-mascot-panel" aria-label="LearnExa learning companion" onPointerMove={handleMascotPointer} onPointerLeave={resetMascotPointer}>
+      <div className="login-reference-shell" onPointerMove={handleMascotPointer} onPointerLeave={resetMascotPointer}>
+        <section className="login-mascot-panel" aria-label="LearnExa learning companion">
           <div className="login-mascot-glow glow-top" />
           <div className="login-mascot-glow glow-bottom" />
           <a className="login-reference-brand" href="/" aria-label="LearnExa home">
