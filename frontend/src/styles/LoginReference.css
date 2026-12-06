@@ -583,3 +583,30 @@
     transition: none !important;
   }
 }
+
+
+/* Learning details: subtle movement on the cap and open book. */
+.robot-graduation-cap {
+  transform-box: view-box;
+  transform-origin: 180px 75px;
+  animation: lr-cap-settle 5.4s ease-in-out infinite;
+}
+.robot-open-book {
+  transform-box: view-box;
+  transform-origin: 179px 246px;
+  animation: lr-open-book-float 4.8s ease-in-out infinite;
+}
+@keyframes lr-cap-settle {
+  0%, 100% { transform: translateY(0) rotate(-.5deg); }
+  50% { transform: translateY(-3px) rotate(.7deg); }
+}
+@keyframes lr-open-book-float {
+  0%, 100% { transform: translateY(0) rotate(0); }
+  50% { transform: translateY(-4px) rotate(-1deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .robot-graduation-cap,
+  .robot-open-book {
+    animation: none !important;
+  }
+}
