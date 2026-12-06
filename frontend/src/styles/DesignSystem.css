@@ -361,11 +361,15 @@ body {
 
 /* Shared text sizing floor: replace tiny legacy labels without inflating icons. */
 .app-shell :is(p, li, label, input, select, textarea) {
-  font-size: max(.84rem, 1em);
+  font-size: max(.84rem, .92em);
 }
 .app-shell small {
-  font-size: max(.72rem, 1em);
+  font-size: max(.72rem, .9em);
 }
+
+.auth-brand-lockup span { font-size: .66rem; }
+.auth-welcome-eyebrow { font-size: .74rem; }
+.auth-role-note strong { font-size: .84rem; }
 
 /* Login and registration */
 .auth-welcome-card p { font-size: .98rem; line-height: 1.8; }
