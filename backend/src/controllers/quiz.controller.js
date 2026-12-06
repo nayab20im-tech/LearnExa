@@ -122,6 +122,7 @@ const createGuestQuizSession = async (req, res, next) => {
   try {
     const name = String(req.body.name || '').trim().replace(/\s+/g, ' ');
     const accessCode = normalizeAccessCode(req.body.accessCode);
+    const guestKey = String(req.body.guestKey || '').trim();
 
     if (!name || name.length < 2 || name.length > 80) {
       return res.status(400).json({
@@ -134,6 +135,13 @@ const createGuestQuizSession = async (req, res, next) => {
       return res.status(400).json({
         success: false,
         message: 'Enter the 8-character access code shared by your teacher.'
+      });
+    }
+
+    if (guestKey.length < 24 || guestKey.length > 128) {
+      return res.status(400).json({
+        success: false,
+        message: 'Your browser session could not be verified. Refresh this page and try again.'
       });
     }
 
@@ -156,20 +164,49 @@ const createGuestQuizSession = async (req, res, next) => {
       });
     }
 
-    const guestEmail = `guest-${crypto.randomBytes(16).toString('hex')}@guest.learnexa.invalid`;
-    const guestPassword = crypto.randomBytes(32).toString('hex');
-    const guestSessionExpiresAt = new Date(Date.now() + 6 * 60 * 60 * 1000);
+    const guestSessionKeyHash = crypto
+      .createHash('sha256')
+      .update(guestKey)
+      .digest('hex');
 
-    const guest = await User.create({
-      name,
-      email: guestEmail,
-      password: guestPassword,
-      role: 'Student',
-      status: 'Active',
+    let guest = await User.findOne({
       isGuest: true,
       guestQuizId: quiz._id,
-      guestSessionExpiresAt
-    });
+      guestSessionKeyHash
+    }).select('+guestSessionKeyHash');
+
+    if (guest) {
+      const existingSubmission = await Submission.exists({
+        student: guest._id,
+        quiz: quiz._id
+      });
+
+      if (existingSubmission) {
+        return res.status(409).json({
+          success: false,
+          message: 'This browser has already submitted this assessment. Contact your teacher if you need help.'
+        });
+      }
+
+      guest.name = name;
+      guest.guestSessionExpiresAt = new Date(Date.now() + 6 * 60 * 60 * 1000);
+      await guest.save();
+    } else {
+      const guestEmail = `guest-${crypto.randomBytes(16).toString('hex')}@guest.learnexa.invalid`;
+      const guestPassword = crypto.randomBytes(32).toString('hex');
+
+      guest = await User.create({
+        name,
+        email: guestEmail,
+        password: guestPassword,
+        role: 'Student',
+        status: 'Active',
+        isGuest: true,
+        guestQuizId: quiz._id,
+        guestSessionKeyHash,
+        guestSessionExpiresAt: new Date(Date.now() + 6 * 60 * 60 * 1000)
+      });
+    }
 
     const token = generateGuestToken(guest, quiz._id);
 
@@ -186,7 +223,7 @@ const createGuestQuizSession = async (req, res, next) => {
         totalMarks: quiz.totalMarks,
         expiresAt: quiz.expiresAt
       },
-      expiresAt: guestSessionExpiresAt
+      expiresAt: guest.guestSessionExpiresAt
     });
   } catch (error) {
     next(error);
