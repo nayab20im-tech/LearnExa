@@ -11,6 +11,7 @@ import {
   FaLightbulb,
   FaLock,
   FaMagic,
+  FaShieldAlt,
   FaUserGraduate
 } from 'react-icons/fa';
 import api, { getApiErrorMessage } from '../api/client';
@@ -76,16 +77,32 @@ export default function GuestJoinPage({ currentUser, onGuestJoined }) {
     setLoading(true);
     try {
       let quizId;
-      if (isSignedInStudent || isGuest) {
+
+      if (isSignedInStudent) {
         const { data } = await api.post('/quizzes/access/by-code', { accessCode: cleanCode });
         quizId = data.quiz?._id;
         if (!data.success || !quizId) {
           throw new Error(data.message || 'We could not open this assessment.');
         }
+      } else if (isGuest) {
+        quizId = currentUser.guestQuizId;
+        const { data } = await api.post('/quizzes/' + quizId + '/access', { accessCode: cleanCode });
+        if (!data.success || !data.quiz) {
+          throw new Error(data.message || 'We could not open this assessment.');
+        }
       } else {
+        let guestKey = localStorage.getItem('learnexa-guest-key');
+        if (!guestKey) {
+          const random = new Uint8Array(32);
+          window.crypto.getRandomValues(random);
+          guestKey = Array.from(random, (byte) => byte.toString(16).padStart(2, '0')).join('');
+          localStorage.setItem('learnexa-guest-key', guestKey);
+        }
+
         const { data } = await api.post('/quizzes/guest-access', {
           name: name.trim(),
-          accessCode: cleanCode
+          accessCode: cleanCode,
+          guestKey
         });
         quizId = data.quiz?._id;
         if (!data.success || !quizId || !data.token || !data.user) {
@@ -97,8 +114,8 @@ export default function GuestJoinPage({ currentUser, onGuestJoined }) {
         onGuestJoined?.(data.user);
       }
 
-      sessionStorage.setItem(`learnexa-quiz-code-${quizId}`, cleanCode);
-      navigate(`/quiz/${quizId}/attempt`);
+      sessionStorage.setItem('learnexa-quiz-code-' + quizId, cleanCode);
+      navigate('/quiz/' + quizId + '/attempt');
     } catch (requestError) {
       setError(getApiErrorMessage(
         requestError,
@@ -206,7 +223,7 @@ export default function GuestJoinPage({ currentUser, onGuestJoined }) {
             </Form>
 
             <div className="guest-join-divider"><span>NO ACCOUNT REQUIRED</span></div>
-            <div className="guest-join-security"><FaShieldAltFallback /> Your attempt is saved securely and shared with your teacher.</div>
+            <div className="guest-join-security"><FaShieldAlt /> Your attempt is saved securely and shared with your teacher.</div>
             {!isSignedInStudent && !isGuest && (
               <div className="guest-join-signin">
                 Already have an account? <button type="button" onClick={() => navigate('/login', { state: { role: 'Student' } })}>Log in instead</button>
@@ -220,6 +237,3 @@ export default function GuestJoinPage({ currentUser, onGuestJoined }) {
   );
 }
 
-function FaShieldAltFallback() {
-  return <FaLock aria-hidden="true" />;
-}
