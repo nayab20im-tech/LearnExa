@@ -32,6 +32,15 @@ const optionLetters = ['A', 'B', 'C', 'D', 'E', 'F'];
 
 const QuizAttempt = () => {
   const { quizId } = useParams();
+  const storedSessionUser = (() => {
+    try {
+      return JSON.parse(localStorage.getItem('user') || 'null');
+    } catch {
+      return null;
+    }
+  })();
+  const isGuestParticipant = Boolean(storedSessionUser?.isGuest);
+  const returnPath = isGuestParticipant ? '/' : '/dashboard';
   const navigate = useNavigate();
 
   const [quiz, setQuiz] = useState(null);
@@ -1084,7 +1093,7 @@ const QuizAttempt = () => {
               variant="link"
               className="mt-3"
               onClick={() =>
-                navigate('/dashboard')
+                navigate(returnPath)
               }
             >
               Back to dashboard
@@ -1168,7 +1177,7 @@ const QuizAttempt = () => {
             <Button
               variant="outline-secondary"
               onClick={() =>
-                navigate('/dashboard')
+                navigate(returnPath)
               }
             >
               Return to student dashboard
@@ -1188,7 +1197,7 @@ const QuizAttempt = () => {
 
         <Button
           onClick={() =>
-            navigate('/dashboard')
+            navigate(returnPath)
           }
         >
           Back to dashboard
