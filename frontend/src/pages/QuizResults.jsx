@@ -28,6 +28,8 @@ const formatDuration = (seconds = 0) => {
 
 const QuizResults = () => {
   const { submissionId } = useParams();
+  const storedUser = JSON.parse(localStorage.getItem('user') || 'null');
+  const isGuest = Boolean(storedUser?.isGuest);
   const navigate = useNavigate();
   const [submission, setSubmission] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -82,7 +84,7 @@ const QuizResults = () => {
     return (
       <div className="empty-panel">
         <Alert variant="danger">{error || 'Result not found.'}</Alert>
-        <Button onClick={() => navigate('/dashboard')}>Back to dashboard</Button>
+        <Button onClick={() => navigate(isGuest ? '/' : '/dashboard')}>Back to dashboard</Button>
       </div>
     );
   }
@@ -153,7 +155,7 @@ const QuizResults = () => {
           </div>
 
           <div className="result-actions">
-            <Button variant="light" onClick={() => navigate('/dashboard')}>
+            <Button variant="light" onClick={() => navigate(isGuest ? '/' : '/dashboard')}>
               <FaHome className="me-2" /> Back to dashboard
             </Button>
             <Button onClick={handleDownload}>
