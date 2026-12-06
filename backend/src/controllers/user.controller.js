@@ -8,7 +8,7 @@ const User = require('../models/User.model');
 const getUsers = async (req, res, next) => {
   try {
     const { role, search } = req.query;
-    let query = {};
+    let query = { isGuest: { $ne: true } };
 
     // Filter by role
     if (role && ['Admin', 'Teacher', 'Student'].includes(role)) {
