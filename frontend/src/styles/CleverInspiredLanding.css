@@ -242,7 +242,7 @@
 .le-story-copy a span { width: 24px; height: 24px; font-size: 10px; }
 
 /* The result visualization replaces stock UI screenshots in the feature story. */
-.le-progress-visual { display: grid; place-items: center; }
+.progress-visual { display: grid; place-items: center; }
 .le-progress-shape { position: absolute; display: block; border-radius: 35px 90px 20px 80px; }
 .progress-shape-one { top: 0; left: 4%; width: 35%; height: 45%; background: #c4dafa; transform: rotate(-21deg); }
 .progress-shape-two { right: 3%; bottom: 0; width: 32%; height: 40%; background: #b9e9df; transform: rotate(18deg); }
