@@ -39,6 +39,23 @@ const userSchema = new mongoose.Schema(
       index: true,
     },
 
+    isGuest: {
+      type: Boolean,
+      default: false,
+      index: true,
+    },
+
+    guestQuizId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'Quiz',
+      default: null,
+    },
+
+    guestSessionExpiresAt: {
+      type: Date,
+      default: null,
+    },
+
     status: {
       type: String,
       enum: ['Active', 'Suspended'],
