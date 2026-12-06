@@ -6,6 +6,7 @@ import {
   FaChartLine,
   FaCheck,
   FaGraduationCap,
+  FaKey,
   FaMagic,
   FaShieldAlt,
   FaTimes,
@@ -148,6 +149,7 @@ export default function LandingPage() {
 
           <div className="le-header-actions">
             <button className="le-login-link" onClick={() => openLogin('Student')}>Log in</button>
+            <button className="le-join-code-cta" onClick={() => navigate('/join')}><FaKey /> Join with code</button>
             <button className="le-header-button" onClick={() => navigate('/register')}>Get started <FaArrowRight /></button>
             <button
               className="le-menu-button"
@@ -182,6 +184,7 @@ export default function LandingPage() {
                 <button className="le-primary-button" onClick={() => openLogin('Student')}>
                   Log in as a student <FaArrowRight />
                 </button>
+                <button className="le-text-button le-join-hero-link" onClick={() => navigate('/join')}><FaKey /> Join with code</button>
                 <a className="le-text-button" href="#platform">Explore LearnExa <span><FaArrowRight /></span></a>
               </div>
 
@@ -194,6 +197,11 @@ export default function LandingPage() {
                 <button onClick={() => openLogin('Teacher')}>
                   <span className="le-entry-icon educator"><FaUserShield /></span>
                   <span><small>For educators</small><strong>Teaching workspace</strong></span>
+                  <FaArrowRight className="le-entry-arrow" />
+                </button>
+                <button className="le-entry-join" onClick={() => navigate('/join')}>
+                  <span className="le-entry-icon join"><FaKey /></span>
+                  <span><small>Have an access code?</small><strong>Join an assessment</strong></span>
                   <FaArrowRight className="le-entry-arrow" />
                 </button>
               </div>
