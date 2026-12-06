@@ -424,3 +424,35 @@
   }
   .le-reveal { opacity: 1; transform: none; filter: none; }
 }
+
+
+/* Homepage join-with-code entry point */
+.le-home .le-join-code-cta {
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:39px;padding:0 14px;
+  border:1px solid #d9e6f5;border-radius:8px;color:#245fae;background:#f5f9ff;
+  font-size:12px;font-weight:650;transition:transform .2s ease,border-color .2s ease,background .2s ease;
+}
+.le-home .le-join-code-cta:hover { transform:translateY(-1px);border-color:#b6cce7;background:#eaf3ff; }
+.le-home .le-join-code-cta svg { font-size:11px; }
+.le-home .le-join-hero-link {
+  display:inline-flex;align-items:center;gap:8px;padding:0;border:0;color:#217b9a;background:transparent;
+  font-size:12px;font-weight:650;
+}
+.le-home .le-join-hero-link:hover { color:#1d5da8; }
+.le-home .le-join-hero-link svg { font-size:12px; }
+.le-home .le-entry-cards .le-entry-join {
+  grid-column:1/-1;grid-template-columns:42px 1fr 19px;min-height:61px;
+  border-color:#d8e7f5;background:linear-gradient(100deg,rgba(239,247,255,.98),rgba(240,251,248,.98));
+}
+.le-home .le-entry-cards .le-entry-join .le-entry-icon.join { color:#168f87;background:#dff6f0; }
+.le-home .le-entry-cards .le-entry-join strong { color:#205a80; }
+.le-home .le-entry-cards .le-entry-join:hover { border-color:#a9d2d7; }
+@media (max-width:760px) {
+  .le-home .le-header-actions { gap:6px; }
+  .le-home .le-join-code-cta { min-height:35px;padding-inline:9px;font-size:10px; }
+  .le-home .le-header-button { padding-inline:9px;font-size:10px; }
+}
+@media (max-width:390px) {
+  .le-home .le-header-button { display:none; }
+  .le-home .le-join-code-cta { min-height:33px;padding-inline:8px;font-size:9px; }
+}
