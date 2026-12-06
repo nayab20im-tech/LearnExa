@@ -441,3 +441,112 @@
   .app-shell .notification-badge,
   .app-shell .leaderboard-live-dot { animation: none !important; }
 }
+
+
+/* Page-specific finishing touches discovered during the screen audit. */
+@media (max-width: 1199px) {
+  .app-sidebar { width: 238px; }
+}
+@media (max-width: 991px) {
+  .app-sidebar { width: 270px; }
+}
+
+/* Create-assessment page header and creation mode controls. */
+.app-page .create-quiz-page > .d-flex:first-child {
+  min-height: 112px;
+  margin-bottom: 22px !important;
+  padding: 20px 23px;
+  border: 1px solid #e4ebf3;
+  border-radius: 13px;
+  background: linear-gradient(115deg,#fff 0%,#f7faff 100%);
+  box-shadow: var(--lx-app-shadow);
+}
+.create-quiz-page > .d-flex:first-child h3 {
+  margin-bottom: 5px !important;
+  color: #203653;
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -.03em;
+}
+.create-quiz-page > .d-flex:first-child p { color: #7c8ba0; font-size: 12px; }
+.create-quiz-page > .d-flex:first-child > div:last-child { display: flex; flex-wrap: wrap; gap: 8px !important; }
+.create-quiz-page > .d-flex:first-child .btn { min-height: 38px; padding-inline: 14px; border-radius: 8px !important; font-size: 11px; }
+.create-quiz-page .card[role="button"] { cursor: pointer; transition: border-color .18s ease,box-shadow .18s ease,transform .18s ease; }
+.create-quiz-page .card[role="button"]:hover { transform: translateY(-2px); border-color: #b7cde8 !important; box-shadow: 0 8px 19px rgba(30,73,120,.08) !important; }
+.create-quiz-page .card[role="button"]:focus-visible { outline: 3px solid rgba(40,103,201,.2); outline-offset: 2px; }
+.create-quiz-page .card[role="button"] h6 { color: #2f4765; font-size: 13px; font-weight: 650; }
+.create-quiz-page .card[role="button"] p { color: #7e8ea3; font-size: 11px; line-height: 1.5; }
+
+/* The quiz builder stylesheet also provides global modal defaults;
+   normalize those portal-rendered dialogs to the same LMS surface. */
+.modal-content {
+  overflow: hidden;
+  border: 1px solid #e2eaf2;
+  border-radius: 14px;
+  box-shadow: 0 24px 60px rgba(18,40,70,.18);
+}
+.modal-header {
+  padding: 15px 19px;
+  border-bottom: 1px solid #e9eef4 !important;
+  background: #f8fafc !important;
+}
+.modal-header .modal-title { color: #203653 !important; font-size: 16px; font-weight: 650; }
+.modal-header .btn-close { filter: none !important; opacity: .62; }
+.modal-body { color: #4a5d76; font-size: 13px; }
+.modal-footer { padding: 13px 19px; border-top: 1px solid #edf1f5 !important; background: #fbfcfe; }
+.modal-content .form-label { color: #40536d; font-size: 12px; font-weight: 600; }
+.modal-content .form-control,
+.modal-content .form-select {
+  min-height: 43px;
+  padding: 9px 12px;
+  border: 1px solid #dce4ee;
+  border-radius: 8px;
+  color: #2d415c;
+  font-family: 'Roboto',Arial,sans-serif;
+  font-size: 13px;
+  box-shadow: none;
+}
+.modal-content .form-control:focus,
+.modal-content .form-select:focus { border-color: #8eacd2; box-shadow: 0 0 0 3px rgba(40,103,201,.09); }
+.modal-content .form-text { color: #8795a8; font-size: 11px; line-height: 1.5; }
+
+/* Quiz-session header details and timer readability. */
+.quiz-attempt-page .quiz-session-title { display: flex; min-width: 0; align-items: center; gap: 11px; }
+.quiz-attempt-page .quiz-session-title > div { min-width: 0; }
+.quiz-attempt-page .quiz-session-title .page-kicker { display: block; margin: 0 0 3px; font-size: 10px; }
+.quiz-attempt-page .quiz-session-title h3 { margin: 0; overflow-wrap: anywhere; color: #203653; font-size: 16px; font-weight: 650; line-height: 1.35; }
+.quiz-attempt-page .quiz-proctor-pill { min-height: 42px; padding: 7px 11px; border: 1px solid #e5ebf3; border-radius: 9px; background: #f9fbfd; }
+.quiz-attempt-page .quiz-proctor-pill small { color: #8493a6; font-size: 9px; }
+.quiz-attempt-page .quiz-proctor-pill strong { color: #405874; font-size: 11px; font-weight: 650; }
+.quiz-attempt-page .quiz-timer { min-width: 142px; padding: 8px 11px; border: 1px solid #e6ebf2; border-radius: 9px; background: #fbfcfe; }
+.quiz-attempt-page .quiz-timer small { color: #8290a3; font-size: 9px; }
+.quiz-attempt-page .quiz-timer strong { color: #243b59; font-size: 17px; font-variant-numeric: tabular-nums; }
+.quiz-attempt-page .quiz-timer.is-low { border-color: #f0c9c9; background: #fff7f7; }
+.quiz-attempt-page .quiz-timer.is-low strong { color: #c44750; }
+.quiz-attempt-page .quiz-navigator-card .progress-percent { color: #2d66b0; font-size: 19px; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+/* Evaluation cards and monitoring controls maintain a consistent rhythm. */
+.evaluations-page > .d-flex.flex-wrap.gap-2.mb-4 { padding: 5px; border: 1px solid #e6ecf3; border-radius: 10px; background: #fff; width: fit-content; max-width: 100%; }
+.evaluations-page > .d-flex.flex-wrap.gap-2.mb-4 .btn { min-height: 35px; }
+.evaluations-page > .card { margin-bottom: 15px !important; }
+.evaluations-page > .card .card-body { padding: 20px !important; }
+.evaluations-page > .card h5 { color: #2b405d; font-size: 16px; line-height: 1.45; }
+.monitoring-page .monitor-event-grid > div { min-height: 91px; padding: 11px 8px; }
+.monitoring-page .monitor-event-grid span { width: 29px; height: 29px; font-size: 12px; }
+.monitoring-page .monitor-event-grid strong { font-size: 15px; }
+.monitoring-page .monitor-event-grid small { color: #7c8da2; font-size: 10px; line-height: 1.35; }
+.monitoring-page .monitor-lock-reason small { font-size: 9px; }
+.monitoring-page .monitor-lock-reason strong { font-size: 11px; }
+.monitoring-page .monitor-activity-details summary { font-size: 11px; }
+.monitoring-page .monitor-activity-details ul { font-size: 10px; }
+.monitoring-page .monitor-actions .btn { min-height: 35px; font-size: 11px; }
+
+@media (max-width: 767px) {
+  .app-page .create-quiz-page > .d-flex:first-child { align-items: flex-start !important; flex-direction: column; padding: 17px; }
+  .create-quiz-page > .d-flex:first-child > div:last-child { width: 100%; }
+  .create-quiz-page > .d-flex:first-child > div:last-child .btn { flex: 1 1 auto; justify-content: center; }
+  .quiz-attempt-page .quiz-session-title h3 { font-size: 14px; }
+  .quiz-attempt-page .quiz-timer { width: 100%; }
+  .evaluations-page > .d-flex.flex-wrap.gap-2.mb-4 { width: 100%; }
+  .evaluations-page > .d-flex.flex-wrap.gap-2.mb-4 .btn { flex: 1 1 100%; }
+}
