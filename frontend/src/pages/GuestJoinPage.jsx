@@ -84,12 +84,6 @@ export default function GuestJoinPage({ currentUser, onGuestJoined }) {
         if (!data.success || !quizId) {
           throw new Error(data.message || 'We could not open this assessment.');
         }
-      } else if (isGuest) {
-        quizId = currentUser.guestQuizId;
-        const { data } = await api.post('/quizzes/' + quizId + '/access', { accessCode: cleanCode });
-        if (!data.success || !data.quiz) {
-          throw new Error(data.message || 'We could not open this assessment.');
-        }
       } else {
         let guestKey = localStorage.getItem('learnexa-guest-key');
         if (!guestKey) {
@@ -100,7 +94,7 @@ export default function GuestJoinPage({ currentUser, onGuestJoined }) {
         }
 
         const { data } = await api.post('/quizzes/guest-access', {
-          name: name.trim(),
+          name: isGuest ? currentUser.name : name.trim(),
           accessCode: cleanCode,
           guestKey
         });
