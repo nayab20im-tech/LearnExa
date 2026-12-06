@@ -11,6 +11,7 @@ import api from './api/client';
 import Sidebar from './components/Sidebar';
 import Header from './components/Header';
 import LandingPage from './pages/LandingPage';
+import GuestJoinPage from './pages/GuestJoinPage';
 import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
 import StudentDashboard from './pages/StudentDashboard';
@@ -30,10 +31,12 @@ import './styles/ModernUI.css';
 function AppContent() {
   const [systemRole, setSystemRole] = useState('Public');
   const [currentUser, setCurrentUser] = useState(null);
+  const [guestUser, setGuestUser] = useState(null);
   const [appLoading, setAppLoading] = useState(true);
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
   const handleAuthenticated = (user) => {
+    setGuestUser(null);
     setSystemRole(user.role);
     setCurrentUser(user);
 
@@ -41,6 +44,13 @@ function AppContent() {
       'user',
       JSON.stringify(user)
     );
+  };
+
+  const handleGuestJoined = (user) => {
+    setGuestUser(user);
+    setCurrentUser(null);
+    setSystemRole('Public');
+    localStorage.setItem('user', JSON.stringify(user));
   };
 
   const handleUserUpdated = (user) => {
@@ -96,7 +106,13 @@ function AppContent() {
         const { data } = await api.get('/auth/me');
 
         if (data.success) {
-          handleAuthenticated(data.user);
+          if (data.user.isGuest) {
+            setGuestUser(data.user);
+            setSystemRole('Public');
+            setCurrentUser(null);
+          } else {
+            handleAuthenticated(data.user);
+          }
         }
       } catch (error) {
         /*
@@ -147,6 +163,29 @@ function AppContent() {
         <Route
           path="/"
           element={<LandingPage />}
+        />
+
+        <Route
+          path="/join"
+          element={<GuestJoinPage onGuestJoined={handleGuestJoined} />}
+        />
+
+        <Route
+          path="/quiz/:quizId/attempt"
+          element={
+            guestUser
+              ? <QuizAttempt />
+              : <Navigate to="/join" replace />
+          }
+        />
+
+        <Route
+          path="/results/:submissionId"
+          element={
+            guestUser
+              ? <QuizResults />
+              : <Navigate to="/join" replace />
+          }
         />
 
         <Route
