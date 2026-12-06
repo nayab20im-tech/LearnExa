@@ -237,7 +237,7 @@ function ProductPreview() {
                 <small>UP NEXT</small>
                 <strong>Database Systems</strong>
                 <span>10 questions · 20 minutes</span>
-                <button onClick={() => {}}>Start quiz <FaArrowRight /></button>
+                <span className="lx-up-next-action">Start quiz <FaArrowRight /></span>
               </section>
             </div>
           </main>
@@ -254,7 +254,7 @@ function FeatureVisual({ type }) {
         <div className="lx-visual-toolbar"><span>AI draft</span><i /></div>
         <div className="lx-visual-line long" /><div className="lx-visual-line medium" />
         <div className="lx-draft-tags"><span>MCQ</span><span>20 marks</span><span>Medium</span></div>
-        <button>Generate draft <FaArrowRight /></button>
+        <span className="lx-mock-action">Generate draft <FaArrowRight /></span>
       </div>
     );
   }
@@ -280,7 +280,7 @@ function FeatureVisual({ type }) {
   );
 }
 
-function RolePreview({ role }) {
+function RolePreview({ role, onExplore }) {
   const content = roles[role];
   const Icon = content.icon;
 
@@ -294,7 +294,7 @@ function RolePreview({ role }) {
         <ul>
           {content.bullets.map((item) => <li key={item}><FaCheck /> {item}</li>)}
         </ul>
-        <button>{content.button} <FaArrowRight /></button>
+        <button onClick={onExplore}>{content.button} <FaArrowRight /></button>
       </div>
 
       <div className="lx-role-screen">
@@ -530,7 +530,7 @@ export default function LandingPage() {
                 );
               })}
             </div>
-            <RolePreview role={activeRole} />
+            <RolePreview role={activeRole} onExplore={() => openLogin(activeRole === 'educator' ? 'Teacher' : activeRole === 'admin' ? 'Admin' : 'Student')} />
           </div>
         </section>
 
@@ -557,7 +557,7 @@ export default function LandingPage() {
           <a href="#workspaces">Workspaces</a>
           <button onClick={() => openLogin('Student')}>Log in</button>
         </div>
-        <span>© 2026 LearnExa. All rights reserved.</span>
+        <span>© {new Date().getFullYear()} LearnExa. All rights reserved.</span>
       </footer>
     </div>
   );
