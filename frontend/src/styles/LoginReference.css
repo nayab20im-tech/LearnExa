@@ -518,3 +518,68 @@
     transition: none !important;
   }
 }
+
+
+/* Refined pixel-inspired mascot and cursor-directed expression. */
+.login-mascot-panel {
+  --gaze-x: 0px;
+  --gaze-y: 0px;
+  --gaze-rotate: 0deg;
+}
+.learnexa-companion {
+  width: min(100%, 390px);
+  max-height: 370px;
+  filter: drop-shadow(0 20px 26px rgba(0,0,0,.42));
+}
+.robot-halo { transform-origin: 180px 166px; animation: lr-orbit 42s linear infinite; }
+.robot-sparkles { animation: lr-spark-pulse 3.8s ease-in-out infinite alternate; }
+.robot-head {
+  transform-box: view-box;
+  transform-origin: 180px 166px;
+  rotate: var(--gaze-rotate);
+  transition: rotate 220ms cubic-bezier(.2,.75,.25,1);
+}
+.companion-gaze {
+  transform: translate(var(--gaze-x), var(--gaze-y));
+  transform-box: view-box;
+  transform-origin: 180px 158px;
+  transition: transform 125ms cubic-bezier(.2,.75,.25,1);
+  will-change: transform;
+}
+.robot-eye-set {
+  transform-box: view-box;
+  transform-origin: 180px 158px;
+  animation: lr-eye-blink 5.6s ease-in-out infinite;
+}
+.robot-antenna { transform-origin: 125px 55px; animation: lr-antenna-bob 4.6s ease-in-out infinite; }
+.robot-smile { transform-origin: 180px 185px; animation: lr-smile-glow 3.2s ease-in-out infinite alternate; }
+@keyframes lr-eye-blink {
+  0%, 45%, 47.5%, 100% { transform: scaleY(1); }
+  46.2%, 47% { transform: scaleY(.08); }
+}
+@keyframes lr-antenna-bob {
+  0%, 100% { transform: rotate(0); }
+  50% { transform: rotate(-3deg); }
+}
+@keyframes lr-smile-glow {
+  from { opacity: .7; }
+  to { opacity: 1; }
+}
+.login-reference-shell { isolation: isolate; }
+.login-mascot-stage { min-height: 330px; }
+.login-mascot-halo { opacity: .5; }
+@media (max-width: 900px) {
+  .learnexa-companion { max-width: 330px; }
+}
+@media (max-width: 680px) {
+  .login-mascot-stage { min-height: 210px; }
+  .learnexa-companion { max-height: 225px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .robot-halo, .robot-sparkles, .robot-antenna, .robot-smile {
+    animation: none !important;
+  }
+  .robot-head, .companion-gaze {
+    transition: none !important;
+  }
+}
