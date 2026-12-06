@@ -173,5 +173,9 @@ userSchema.methods.toJSON = function () {
 // Additional indexes
 userSchema.index({ role: 1 });
 userSchema.index({ status: 1 });
+userSchema.index(
+  { guestSessionExpiresAt: 1 },
+  { expireAfterSeconds: 0, partialFilterExpression: { isGuest: true } }
+);
 
 module.exports = mongoose.model('User', userSchema);
