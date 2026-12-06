@@ -20,6 +20,7 @@ import {
 } from 'react-icons/fa';
 import LogoIcon from '../components/LogoIcon';
 import '../styles/LandingPage.css';
+import '../styles/LandingExperience.css';
 
 const roles = {
   student: {
