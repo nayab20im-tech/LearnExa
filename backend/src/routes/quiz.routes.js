@@ -1,9 +1,11 @@
 const express = require('express');
+const rateLimit = require('express-rate-limit');
 const router = express.Router();
 const {
   getQuizzes,
   getQuizById,
   findQuizByAccessCode,
+  createGuestQuizSession,
   accessQuiz,
   regenerateQuizAccessCode,
   createQuiz,
@@ -17,6 +19,20 @@ const {
 const { upload } = require('../middleware/upload.middleware');
 const { protect } = require('../middleware/auth.middleware');
 const { requireRole } = require('../middleware/role.middleware');
+
+const guestJoinLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 12,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: {
+    success: false,
+    message: 'Too many join attempts. Wait a few minutes and try again.'
+  }
+});
+
+// This public endpoint creates a six-hour, single-quiz guest session.
+router.post('/guest-access', guestJoinLimiter, createGuestQuizSession);
 
 router.use(protect);
 
