@@ -1096,7 +1096,7 @@ const QuizAttempt = () => {
                 navigate(returnPath)
               }
             >
-              Back to dashboard
+              Back to LearnExa
             </Button>
           </Card.Body>
         </Card>
@@ -1180,7 +1180,7 @@ const QuizAttempt = () => {
                 navigate(returnPath)
               }
             >
-              Return to student dashboard
+              Return to LearnExa
             </Button>
           </Card.Body>
         </Card>
