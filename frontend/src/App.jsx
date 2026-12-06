@@ -167,7 +167,7 @@ function AppContent() {
 
         <Route
           path="/join"
-          element={<GuestJoinPage onGuestJoined={handleGuestJoined} />}
+          element={<GuestJoinPage currentUser={guestUser} onGuestJoined={handleGuestJoined} />}
         />
 
         <Route
@@ -273,7 +273,7 @@ function AppContent() {
               <>
                 <Route
                   path="/join"
-                  element={<GuestJoinPage currentUser={currentUser} />}
+                  element={<GuestJoinPage currentUser={currentUser} onGuestJoined={handleGuestJoined} />}
                 />
 
                 <Route
