@@ -18,9 +18,9 @@ import '../styles/LandingExperience.css';
 import '../styles/CleverInspiredLanding.css';
 
 const photos = {
-  students: 'https://images.unsplash.com/photo-1758270705555-015de348a48a?auto=format&fit=crop&fm=jpg&q=85&w=1800',
-  classroom: 'https://images.unsplash.com/photo-1758685848204-a170e78f1507?auto=format&fit=crop&fm=jpg&q=85&w=1600',
-  educator: 'https://images.unsplash.com/photo-1664382953518-4a664ab8a8c9?auto=format&fit=crop&fm=jpg&q=85&w=1600'
+  students: 'https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=1800&q=85',
+  classroom: 'https://images.unsplash.com/photo-1509062522246-3755977927d7?auto=format&fit=crop&w=1600&q=85',
+  educator: 'https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=1600&q=85'
 };
 
 function Brand() {
