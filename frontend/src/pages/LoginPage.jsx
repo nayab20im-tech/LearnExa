@@ -110,11 +110,13 @@ export default function LoginPage({ onAuthenticated }) {
     const clamp = (value) => Math.max(-1, Math.min(1, value));
     event.currentTarget.style.setProperty('--gaze-x', (clamp(horizontal) * 8) + 'px');
     event.currentTarget.style.setProperty('--gaze-y', (clamp(vertical) * 5) + 'px');
+    event.currentTarget.style.setProperty('--gaze-rotate', (clamp(horizontal) * 2) + 'deg');
   };
 
   const resetMascotPointer = (event) => {
     event.currentTarget.style.setProperty('--gaze-x', '0px');
     event.currentTarget.style.setProperty('--gaze-y', '0px');
+    event.currentTarget.style.setProperty('--gaze-rotate', '0deg');
   };
   const [email, setEmail] = useState(() => localStorage.getItem('rememberedEmail') || '');
   const [password, setPassword] = useState('');
