@@ -2,15 +2,15 @@
 
 :root {
   font-size: 16px;
-  --lx-type-body: 'Manrope', Inter, system-ui, sans-serif;
-  --lx-type-display: 'Sora', 'Manrope', sans-serif;
+  --lx-type-body: 'Roboto', Arial, sans-serif;
+  --lx-type-display: 'Roboto', 'Roboto', sans-serif;
 }
 
 html { font-size: 16px; }
 body {
   font-family: var(--lx-type-body);
-  font-size: 1rem;
-  line-height: 1.6;
+  font-size: 15px;
+  line-height: 1.55;
   color: #101d38;
 }
 
