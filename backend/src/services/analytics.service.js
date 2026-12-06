@@ -193,7 +193,7 @@ const getTeacherAnalytics = async (teacherId) => {
  */
 const getAdminAnalytics = async () => {
   // Total user counts
-  const totalStudents = await User.countDocuments({ role: 'Student' });
+  const totalStudents = await User.countDocuments({ role: 'Student', isGuest: { $ne: true } });
   const totalTeachers = await User.countDocuments({ role: 'Teacher' });
   const totalAdmins = await User.countDocuments({ role: 'Admin' });
 
