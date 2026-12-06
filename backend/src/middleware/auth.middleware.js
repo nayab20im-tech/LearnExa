@@ -60,7 +60,7 @@ const guestRouteAllowed = (req, guestQuizId) => {
   // Submission controllers perform an ownership check against the guest user ID.
   if (
     method === 'GET' &&
-    /^\/api\/submissions\/[^/]+(?:\/report)?$/.test(path)
+    /^\/api\/submissions\/[a-f\d]{24}(?:\/report)?$/i.test(path)
   ) {
     return true;
   }
