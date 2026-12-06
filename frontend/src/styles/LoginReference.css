@@ -485,3 +485,36 @@
     transition: none !important;
   }
 }
+
+
+/* Cursor-following eyes: pupils move independently inside the eye whites. */
+.login-mascot-panel {
+  --gaze-x: 0px;
+  --gaze-y: 0px;
+}
+.companion-gaze {
+  transform: translate(var(--gaze-x), var(--gaze-y));
+  transform-box: view-box;
+  transform-origin: 180px 153px;
+  transition: transform 150ms cubic-bezier(.2,.75,.25,1);
+  will-change: transform;
+}
+.companion-eye-set {
+  transform-origin: 180px 153px;
+  animation: lr-eye-blink 6.2s ease-in-out infinite;
+}
+.companion-head {
+  transition: transform 220ms ease-out;
+}
+@keyframes lr-eye-blink {
+  0%, 45%, 48%, 100% { transform: scaleY(1); }
+  46.5%, 47.2% { transform: scaleY(.12); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .companion-gaze,
+  .companion-eye-set,
+  .companion-head {
+    animation: none !important;
+    transition: none !important;
+  }
+}
