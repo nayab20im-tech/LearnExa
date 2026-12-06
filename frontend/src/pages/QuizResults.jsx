@@ -84,7 +84,7 @@ const QuizResults = () => {
     return (
       <div className="empty-panel">
         <Alert variant="danger">{error || 'Result not found.'}</Alert>
-        <Button onClick={() => navigate(isGuest ? '/' : '/dashboard')}>Back to dashboard</Button>
+        <Button onClick={() => navigate(isGuest ? '/' : '/dashboard')}>{isGuest ? 'Back to LearnExa' : 'Back to dashboard'}</Button>
       </div>
     );
   }
@@ -156,7 +156,7 @@ const QuizResults = () => {
 
           <div className="result-actions">
             <Button variant="light" onClick={() => navigate(isGuest ? '/' : '/dashboard')}>
-              <FaHome className="me-2" /> Back to dashboard
+              <FaHome className="me-2" /> {isGuest ? 'Back to LearnExa' : 'Back to dashboard'}
             </Button>
             <Button onClick={handleDownload}>
               <FaDownload className="me-2" /> Download PDF report
