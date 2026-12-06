@@ -7,13 +7,13 @@ import {
   FaEye,
   FaEyeSlash,
   FaGoogle,
-  FaLongArrowAltRight,
   FaUserCircle
 } from 'react-icons/fa';
 import api, { getApiErrorMessage, getGoogleAuthUrl } from '../api/client';
 import LogoIcon from '../components/LogoIcon';
 import '../styles/Auth.css';
 import '../styles/LoginExperience.css';
+import '../styles/LoginReference.css';
 
 function LearningCompanion() {
   return (
