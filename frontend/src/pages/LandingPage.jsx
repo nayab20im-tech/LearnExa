@@ -247,7 +247,7 @@ export default function LandingPage() {
               <span className="le-story-shape story-shape-mint" />
               <span className="le-story-shape story-shape-coral" />
               <div className="le-story-photo">
-                <img src={photos.classroom} alt="A teacher and student working through a lesson at a classroom board" loading="lazy" />
+                <img src={photos.classroom} alt="Students taking part in a classroom lesson" loading="lazy" />
               </div>
               <span className="le-story-sticker"><FaMagic /> AI-assisted creation</span>
             </Reveal>
@@ -268,7 +268,7 @@ export default function LandingPage() {
               <span className="le-story-shape story-shape-blue" />
               <span className="le-story-shape story-shape-yellow" />
               <div className="le-story-photo teacher-photo">
-                <img src={photos.educator} alt="An educator guiding a classroom lesson at a whiteboard" loading="lazy" />
+                <img src={photos.educator} alt="University students collaborating on coursework in a library" loading="lazy" />
               </div>
               <span className="le-story-sticker secure-sticker"><FaShieldAlt /> Secure by design</span>
             </Reveal>
