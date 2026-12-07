@@ -958,6 +958,146 @@ const QuizAttempt = () => {
     ]
   );
 
+  const saveLiveAnswer = useCallback(
+    async ({ timedOut = false } = {}) => {
+      if (
+        liveAnswerLockRef.current ||
+        !liveProgress ||
+        liveProgress.completed ||
+        liveProgress.awaitingNextQuestion ||
+        !questions[currentQ] ||
+        lockedRef.current
+      ) return;
+
+      liveAnswerLockRef.current = true;
+      setLiveBusy(true);
+      setError('');
+
+      try {
+        const currentQuestion = questions[currentQ];
+        const { data } = await api.post(
+          `/quizzes/${quizId}/live/answer`,
+          {
+            questionId: currentQuestion._id,
+            answer: timedOut ? '' : String(answers[currentQuestion._id] || '').trim()
+          }
+        );
+        setLiveProgress(data.progress);
+        setCurrentQ(data.progress.currentQuestionIndex);
+        setLiveView('leaderboard');
+        setLiveCountdown(null);
+        await fetchLiveLeaderboard();
+      } catch (requestError) {
+        const serverProgress = requestError.response?.data?.progress;
+        if (serverProgress) {
+          setLiveProgress(serverProgress);
+          setCurrentQ(serverProgress.currentQuestionIndex);
+          setLiveView(
+            serverProgress.awaitingNextQuestion || serverProgress.completed
+              ? 'leaderboard'
+              : 'question'
+          );
+          await fetchLiveLeaderboard().catch(() => {});
+        } else {
+          setError(
+            getApiErrorMessage(
+              requestError,
+              'Your answer could not be locked. Please try again.'
+            )
+          );
+        }
+      } finally {
+        liveAnswerLockRef.current = false;
+        setLiveBusy(false);
+      }
+    },
+    [answers, currentQ, fetchLiveLeaderboard, liveProgress, questions, quizId]
+  );
+
+  const advanceLiveRound = useCallback(async () => {
+    const { data } = await api.post(`/quizzes/${quizId}/live/advance`);
+    setLiveProgress(data.progress);
+    if (data.completed) {
+      setLiveView('leaderboard');
+      setLiveCountdown(null);
+      return true;
+    }
+    setCurrentQ(data.progress.currentQuestionIndex);
+    setLiveCountdown(null);
+    setLiveView('question');
+    setError('');
+    return false;
+  }, [quizId]);
+
+  const handleLiveContinue = useCallback(async () => {
+    if (liveBusy || submitting || !liveProgress) return;
+    setLiveBusy(true);
+    setError('');
+    try {
+      const completed = await advanceLiveRound();
+      if (completed) await submitQuiz(true);
+    } catch (requestError) {
+      setError(
+        getApiErrorMessage(
+          requestError,
+          'The next quiz round could not be started.'
+        )
+      );
+    } finally {
+      setLiveBusy(false);
+    }
+  }, [advanceLiveRound, liveBusy, liveProgress, submitQuiz, submitting]);
+
+  useEffect(() => {
+    if (!hasIndividualTimers || liveView !== 'leaderboard' || !quiz) return undefined;
+    fetchLiveLeaderboard().catch(() => {});
+    const interval = window.setInterval(() => {
+      fetchLiveLeaderboard().catch(() => {});
+    }, 2000);
+    return () => window.clearInterval(interval);
+  }, [fetchLiveLeaderboard, hasIndividualTimers, liveView, quiz]);
+
+  useEffect(() => {
+    if (
+      !hasIndividualTimers ||
+      !sessionReady ||
+      !quiz ||
+      !liveProgress ||
+      liveView !== 'question' ||
+      liveProgress.awaitingNextQuestion ||
+      submitting
+    ) return undefined;
+
+    const deadline = liveProgress.questionDeadline
+      ? new Date(liveProgress.questionDeadline).getTime()
+      : null;
+
+    if (!deadline) {
+      setLiveCountdown(null);
+      return undefined;
+    }
+
+    let interval;
+    const tick = () => {
+      const remaining = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
+      setLiveCountdown(remaining);
+      if (remaining <= 0) {
+        window.clearInterval(interval);
+        saveLiveAnswer({ timedOut: true });
+      }
+    };
+    interval = window.setInterval(tick, 250);
+    return () => window.clearInterval(interval);
+  }, [
+    hasIndividualTimers,
+    liveProgress,
+    liveView,
+    quiz,
+    saveLiveAnswer,
+    sessionReady,
+    submitting
+  ]);
+
   useEffect(() => {
     /*
      * Do not start or automatically submit until the
@@ -1364,17 +1504,14 @@ const QuizAttempt = () => {
           }`}
         >
           <FaClock />
-
-          <div>
-            <small>
-              Time remaining
-            </small>
-
-            <strong>
-              {formattedTime}
-            </strong>
-          </div>
+          <div><small>Quiz time left</small><strong>{formattedTime}</strong></div>
         </div>
+        {hasIndividualTimers && liveCountdown !== null && (
+          <div className={`quiz-timer live-question-clock ${liveCountdown <= 10 ? 'is-low' : ''}`}>
+            <FaClock />
+            <div><small>Question locks in</small><strong>{`00:${String(liveCountdown).padStart(2, '0')}`}</strong></div>
+          </div>
+        )}
       </div>
 
       {error && (
@@ -1415,6 +1552,77 @@ const QuizAttempt = () => {
         </Alert>
       )}
 
+      {hasIndividualTimers && liveView === 'leaderboard' ? (
+        <section className="live-round-board animate-entrance">
+          <div className="live-round-heading">
+            <div>
+              <span className="live-round-kicker"><i /> LIVE ROUND RESULTS</span>
+              <h2>{liveProgress?.completed ? 'Final round complete' : 'The rankings are moving.'}</h2>
+              <p>
+                {liveProgress?.completed
+                  ? 'All timed questions are complete. Review the final standings before opening your result.'
+                  : 'The standings refresh as participants lock their answers.'}
+              </p>
+            </div>
+            <div className="live-round-score">
+              <small>Your current score</small>
+              <strong>{Number(liveProgress?.score || 0).toFixed(1)} <span>pts</span></strong>
+              <em>{liveProgress?.answeredQuestions || 0} / {questions.length} answered</em>
+            </div>
+          </div>
+
+          <div className="live-round-stats">
+            <div><small>Participants</small><strong>{liveLeaderboard.length}</strong></div>
+            <div><small>Questions locked</small><strong>{liveProgress?.answeredQuestions || 0}/{questions.length}</strong></div>
+            <div><small>Board status</small><strong className="live-round-updating"><i /> Updating live</strong></div>
+          </div>
+
+          {liveLeaderboard.length === 0 ? (
+            <div className="live-round-empty"><Spinner animation="border" size="sm" /><span>Waiting for participants to answer…</span></div>
+          ) : (
+            <div className="live-round-podium-grid">
+              {liveLeaderboard.slice(0, 3).map((student, index) => (
+                <article key={student.studentId} className={`live-round-podium podium-${index + 1}`}>
+                  <span className="live-round-rank">#{student.rank}</span>
+                  <span className="live-round-medal">{['♛', '♜', '♞'][index]}</span>
+                  <strong>{student.name}</strong>
+                  <b>{Number(student.points || 0).toFixed(1)} <small>pts</small></b>
+                  <span>{student.correctAnswers} correct · {student.questionsAnswered}/{questions.length} answered</span>
+                  {String(student.studentId) === String(storedSessionUser?._id) && <label>YOU</label>}
+                </article>
+              ))}
+            </div>
+          )}
+
+          <div className="live-round-list-heading">
+            <div><strong>Live leaderboard</strong><span>Rankings refresh automatically every 2 seconds</span></div>
+            <span className="live-round-live-badge"><i /> LIVE</span>
+          </div>
+          <div className="live-round-list">
+            {liveLeaderboard.map((student) => (
+              <div key={student.studentId} className={`live-round-row ${String(student.studentId) === String(storedSessionUser?._id) ? 'is-you' : ''}`}>
+                <span className={`live-round-row-rank rank-${student.rank}`}>{student.rank}</span>
+                <div className="live-round-row-name">
+                  <strong>{student.name}{String(student.studentId) === String(storedSessionUser?._id) ? ' · You' : ''}</strong>
+                  <small>{student.status === 'completed' ? 'Finished' : `Question ${Math.min(student.currentQuestionIndex + 1, questions.length)}`} · {student.questionsAnswered} answered</small>
+                </div>
+                <span className="live-round-row-points">{Number(student.points || 0).toFixed(1)} <small>pts</small></span>
+                <span className="live-round-row-correct">{student.correctAnswers} correct</span>
+              </div>
+            ))}
+          </div>
+
+          <div className="live-round-footer">
+            <span>{liveProgress?.completed ? 'All rounds have been completed.' : `Next: Question ${Math.min((liveProgress?.currentQuestionIndex || 0) + 2, questions.length)}`}</span>
+            <Button onClick={handleLiveContinue} disabled={liveBusy || submitting}>
+              {liveBusy ? <><Spinner animation="border" size="sm" className="me-2" />Updating…</> : liveProgress?.completed ? 'View final results' : 'Continue to next question'}
+              {!liveBusy && <FaArrowRight className="ms-2" />}
+            </Button>
+          </div>
+        </section>
+      ) : null}
+
+      {(!hasIndividualTimers || liveView === 'question') ? (
       <Row className="g-4">
         <Col xl={8}>
           <Card className="quiz-question-card h-100">
@@ -1587,6 +1795,7 @@ const QuizAttempt = () => {
                 <Button
                   variant="light"
                   disabled={
+                    hasIndividualTimers ||
                     currentQ === 0 ||
                     submitting
                   }
@@ -1619,6 +1828,7 @@ const QuizAttempt = () => {
                     )
                   }
                   disabled={
+                    hasIndividualTimers ||
                     !answers[
                       question._id
                     ] ||
@@ -1635,7 +1845,7 @@ const QuizAttempt = () => {
                   1 ? (
                   <Button
                     onClick={() =>
-                      submitQuiz(false)
+                      hasIndividualTimers ? saveLiveAnswer() : submitQuiz(false)
                     }
                     disabled={
                       submitting
@@ -1662,22 +1872,13 @@ const QuizAttempt = () => {
                 ) : (
                   <Button
                     onClick={() =>
-                      setCurrentQ(
-                        (value) =>
-                          Math.min(
-                            value +
-                              1,
-
-                            questions.length -
-                              1
-                          )
-                      )
+                      hasIndividualTimers ? saveLiveAnswer() : setCurrentQ((value) => Math.min(value + 1, questions.length - 1))
                     }
                     disabled={
                       submitting
                     }
                   >
-                    Next question
+                    {hasIndividualTimers ? 'Lock answer & view rankings' : 'Next question'}
 
                     <FaArrowRight className="ms-2" />
                   </Button>
@@ -1768,7 +1969,7 @@ const QuizAttempt = () => {
                           )
                         }
                         disabled={
-                          submitting
+                          hasIndividualTimers || submitting
                         }
                       >
                         {index + 1}
@@ -1845,17 +2046,16 @@ const QuizAttempt = () => {
               <Button
                 variant="outline-danger"
                 className="w-100 mt-3"
-                onClick={() =>
-                  submitQuiz(false)
-                }
-                disabled={submitting}
+                onClick={() => submitQuiz(false)}
+                disabled={submitting || hasIndividualTimers}
               >
-                End and submit quiz
+                {hasIndividualTimers ? 'Complete each timed round to submit' : 'End and submit quiz'}
               </Button>
             </Card.Body>
           </Card>
         </Col>
       </Row>
+      ) : null}
     </div>
   );
 };
