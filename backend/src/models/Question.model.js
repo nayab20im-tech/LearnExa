@@ -37,6 +37,13 @@ const questionSchema = new mongoose.Schema(
       default: null,
       trim: true,
     },
+    timeLimitSeconds: {
+      type: Number,
+      min: 0,
+      max: 600,
+      default: 0,
+      comment: 'Per-question timer in seconds; zero means no individual timer',
+    },
     marks: {
       type: Number,
       required: [true, 'Marks are required'],
