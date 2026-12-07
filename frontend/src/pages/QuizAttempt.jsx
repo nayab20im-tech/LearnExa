@@ -68,6 +68,15 @@ const QuizAttempt = () => {
   const [accessCode, setAccessCode] = useState('');
   const [verifyingCode, setVerifyingCode] = useState(false);
   const [sessionReady, setSessionReady] = useState(false);
+  const [liveProgress, setLiveProgress] = useState(null);
+  const [liveLeaderboard, setLiveLeaderboard] = useState([]);
+  const [liveView, setLiveView] = useState('question');
+  const [liveCountdown, setLiveCountdown] = useState(null);
+  const [liveBusy, setLiveBusy] = useState(false);
+  const hasIndividualTimers = questions.some(
+    (item) => Number(item.timeLimitSeconds || 0) > 0
+  );
+  const liveAnswerLockRef = useRef(false);
 
   const submissionStarted = useRef(false);
   const lockedRef = useRef(false);
@@ -148,6 +157,12 @@ const QuizAttempt = () => {
     },
     []
   );
+
+  const fetchLiveLeaderboard = useCallback(async () => {
+    const { data } = await api.get(`/quizzes/${quizId}/live/leaderboard`);
+    if (data.success) setLiveLeaderboard(data.leaderboard || []);
+    return data.leaderboard || [];
+  }, [quizId]);
 
   const openQuizWithCode = useCallback(
     async (codeValue) => {
@@ -263,6 +278,15 @@ const QuizAttempt = () => {
           0
         );
 
+        let restoredLiveProgress = null;
+        if (loadedQuestions.some((item) => Number(item.timeLimitSeconds || 0) > 0)) {
+          const liveResponse = await api.post(`/quizzes/${quizId}/live/start`);
+          restoredLiveProgress = liveResponse.data?.progress || null;
+          (restoredLiveProgress?.responses || []).forEach((response) => {
+            restoredAnswers[response.questionId] = response.answer || '';
+          });
+        }
+
         setAccessCode(normalizedCode);
 
         sessionStorage.setItem(
@@ -277,7 +301,16 @@ const QuizAttempt = () => {
         );
 
         setTimeLeft(initialTimeLeft);
-        setCurrentQ(0);
+        setCurrentQ(restoredLiveProgress?.currentQuestionIndex || 0);
+        setLiveProgress(restoredLiveProgress);
+        setLiveLeaderboard([]);
+        setLiveView(
+          restoredLiveProgress?.awaitingNextQuestion ||
+          restoredLiveProgress?.completed
+            ? 'leaderboard'
+            : 'question'
+        );
+        setLiveCountdown(null);
 
         applySessionState(sessionLog, {
           showTeacherMessage: true
@@ -302,6 +335,10 @@ const QuizAttempt = () => {
         setQuestions([]);
         setStartedAt(null);
         setTimeLeft(0);
+        setLiveProgress(null);
+        setLiveLeaderboard([]);
+        setLiveView('question');
+        setLiveCountdown(null);
 
         setError(
           getApiErrorMessage(
