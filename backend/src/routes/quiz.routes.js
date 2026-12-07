@@ -6,6 +6,10 @@ const {
   getQuizById,
   findQuizByAccessCode,
   createGuestQuizSession,
+  startLiveQuizProgress,
+  recordLiveQuizAnswer,
+  advanceLiveQuizQuestion,
+  getLiveQuizLeaderboard,
   accessQuiz,
   regenerateQuizAccessCode,
   createQuiz,
@@ -58,6 +62,11 @@ router.post(
   upload.single('file'),
   importQuizFile
 );
+
+router.post('/:id/live/start', requireRole('Student'), startLiveQuizProgress);
+router.post('/:id/live/answer', requireRole('Student'), recordLiveQuizAnswer);
+router.post('/:id/live/advance', requireRole('Student'), advanceLiveQuizQuestion);
+router.get('/:id/live/leaderboard', requireRole('Student', 'Teacher', 'Admin'), getLiveQuizLeaderboard);
 
 router.post(
   '/access/by-code',
