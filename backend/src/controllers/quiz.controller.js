@@ -5,6 +5,7 @@ const crypto = require('crypto');
 const User = require('../models/User.model');
 const Submission = require('../models/Submission.model');
 const QuizLiveProgress = require('../models/QuizLiveProgress.model');
+const ActivityLog = require('../models/ActivityLog.model');
 const { gradeMCQAnswer } = require('../services/grading.service');
 
 const {
@@ -2041,7 +2042,7 @@ const startLiveQuizProgress = async (req, res, next) => {
       return res.status(400).json({ success: false, message: 'This quiz does not use individual question timers.' });
     }
 
-    const activeSession = await require('../models/ActivityLog.model').findOne({
+    const activeSession = await ActivityLog.findOne({
       userId: req.user.id,
       quizId: quiz._id,
       isQuizSession: true,
@@ -2119,6 +2120,14 @@ const recordLiveQuizAnswer = async (req, res, next) => {
     const questions = await getOrderedQuizQuestions(quiz._id);
     const progress = await QuizLiveProgress.findOne({ quiz: quiz._id, student: req.user.id });
     if (!progress) return res.status(404).json({ success: false, message: 'Timed quiz session not found. Reopen the quiz.' });
+    const activeSession = await ActivityLog.findOne({
+      userId: req.user.id,
+      quizId: quiz._id,
+      isQuizSession: true,
+      monitoringStatus: { $ne: 'completed' }
+    }).sort({ createdAt: -1 });
+    if (!activeSession) return res.status(403).json({ success: false, message: 'The quiz monitoring session is no longer active.' });
+    if (activeSession.isLocked) return res.status(423).json({ success: false, message: 'This quiz is locked by the integrity monitor.' });
     if (progress.status !== 'in_progress') {
       return res.status(409).json({ success: false, message: 'This quiz round has already finished.' });
     }
@@ -2213,6 +2222,16 @@ const advanceLiveQuizQuestion = async (req, res, next) => {
     const questions = await getOrderedQuizQuestions(quiz._id);
     const progress = await QuizLiveProgress.findOne({ quiz: quiz._id, student: req.user.id });
     if (!progress) return res.status(404).json({ success: false, message: 'Timed quiz session not found.' });
+    if (progress.status !== 'completed') {
+      const activeSession = await ActivityLog.findOne({
+        userId: req.user.id,
+        quizId: quiz._id,
+        isQuizSession: true,
+        monitoringStatus: { $ne: 'completed' }
+      }).sort({ createdAt: -1 });
+      if (!activeSession) return res.status(403).json({ success: false, message: 'The quiz monitoring session is no longer active.' });
+      if (activeSession.isLocked) return res.status(423).json({ success: false, message: 'This quiz is locked by the integrity monitor.' });
+    }
 
     if (progress.status === 'completed') {
       return res.status(200).json({ success: true, completed: true, progress: getLiveProgressPayload(progress, questions) });
@@ -2288,7 +2307,7 @@ const getLiveQuizLeaderboard = async (req, res, next) => {
           department: row.student.department || '',
           avatar: row.student.avatar || row.student.profileImage || null,
           points: Number(row.totalScore || 0),
-          pendingReview: responses.filter((item) => item.questionType === 'short').length,
+          pendingReview: responses.filter((item) => item.questionType === 'short' && String(item.answer || '').trim().length > 0).length,
           questionsAnswered: responses.length,
           correctAnswers: correctCount,
           elapsedSeconds,
