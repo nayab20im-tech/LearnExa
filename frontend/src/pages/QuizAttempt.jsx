@@ -1557,11 +1557,13 @@ const QuizAttempt = () => {
           <div className="live-round-heading">
             <div>
               <span className="live-round-kicker"><i /> LIVE ROUND RESULTS</span>
-              <h2>{liveProgress?.completed ? 'Final round complete' : 'The rankings are moving.'}</h2>
+              <h2>{liveProgress?.completed || (liveProgress?.awaitingNextQuestion && liveProgress?.currentQuestionIndex === questions.length - 1) ? 'Final round complete' : 'The rankings are moving.'}</h2>
               <p>
                 {liveProgress?.completed
                   ? 'All timed questions are complete. Review the final standings before opening your result.'
-                  : 'The standings refresh as participants lock their answers.'}
+                  : liveProgress?.awaitingNextQuestion && liveProgress?.currentQuestionIndex === questions.length - 1
+                    ? 'The final answers are locked. Check the standings before opening your result.'
+                    : 'The standings refresh as participants lock their answers.'}
               </p>
             </div>
             <div className="live-round-score">
@@ -1582,7 +1584,7 @@ const QuizAttempt = () => {
           ) : (
             <div className="live-round-podium-grid">
               {liveLeaderboard.slice(0, 3).map((student, index) => (
-                <article key={student.studentId} className={`live-round-podium podium-${index + 1}`}>
+                <article key={`${student.studentId}-${student.rank}`} className={`live-round-podium podium-${index + 1}`}>
                   <span className="live-round-rank">#{student.rank}</span>
                   <span className="live-round-medal">{['♛', '♜', '♞'][index]}</span>
                   <strong>{student.name}</strong>
@@ -1600,7 +1602,7 @@ const QuizAttempt = () => {
           </div>
           <div className="live-round-list">
             {liveLeaderboard.map((student) => (
-              <div key={student.studentId} className={`live-round-row ${String(student.studentId) === String(storedSessionUser?._id) ? 'is-you' : ''}`}>
+              <div key={`${student.studentId}-${student.rank}`} className={`live-round-row ${String(student.studentId) === String(storedSessionUser?._id) ? 'is-you' : ''}`}>
                 <span className={`live-round-row-rank rank-${student.rank}`}>{student.rank}</span>
                 <div className="live-round-row-name">
                   <strong>{student.name}{String(student.studentId) === String(storedSessionUser?._id) ? ' · You' : ''}</strong>
@@ -1613,9 +1615,9 @@ const QuizAttempt = () => {
           </div>
 
           <div className="live-round-footer">
-            <span>{liveProgress?.completed ? 'All rounds have been completed.' : `Next: Question ${Math.min((liveProgress?.currentQuestionIndex || 0) + 2, questions.length)}`}</span>
+            <span>{liveProgress?.completed || (liveProgress?.awaitingNextQuestion && liveProgress?.currentQuestionIndex === questions.length - 1) ? 'All questions have been answered.' : `Next: Question ${Math.min((liveProgress?.currentQuestionIndex || 0) + 2, questions.length)}`}</span>
             <Button onClick={handleLiveContinue} disabled={liveBusy || submitting}>
-              {liveBusy ? <><Spinner animation="border" size="sm" className="me-2" />Updating…</> : liveProgress?.completed ? 'View final results' : 'Continue to next question'}
+              {liveBusy ? <><Spinner animation="border" size="sm" className="me-2" />Updating…</> : liveProgress?.completed || (liveProgress?.awaitingNextQuestion && liveProgress?.currentQuestionIndex === questions.length - 1) ? 'View final results' : 'Continue to next question'}
               {!liveBusy && <FaArrowRight className="ms-2" />}
             </Button>
           </div>
@@ -1828,7 +1830,6 @@ const QuizAttempt = () => {
                     )
                   }
                   disabled={
-                    hasIndividualTimers ||
                     !answers[
                       question._id
                     ] ||
@@ -1863,9 +1864,8 @@ const QuizAttempt = () => {
                       </>
                     ) : (
                       <>
-                        Submit quiz
-
-                        <FaCheck className="ms-2" />
+                        {hasIndividualTimers ? 'Lock answer & view rankings' : 'Submit quiz'}
+                        {hasIndividualTimers ? <FaArrowRight className="ms-2" /> : <FaCheck className="ms-2" />}
                       </>
                     )}
                   </Button>
