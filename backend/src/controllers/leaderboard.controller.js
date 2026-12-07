@@ -61,7 +61,7 @@ const getLeaderboard = async (req, res, next) => {
     }
 
     const activeStudentIds = new Set(leaderboard.map((l) => l.studentId.toString()));
-    const allStudents = await User.find({ role: 'Student', status: 'Active' }).sort({ name: 1 });
+    const allStudents = await User.find({ role: 'Student', status: 'Active', isGuest: { $ne: true } }).sort({ name: 1 });
 
     allStudents.forEach((student) => {
       if (!activeStudentIds.has(student._id.toString())) {
