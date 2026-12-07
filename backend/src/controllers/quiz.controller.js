@@ -1977,10 +1977,35 @@ const getQuestionDeadline = (question, startedAt = new Date()) => {
   return seconds > 0 ? new Date(startedAt.getTime() + seconds * 1000) : null;
 };
 
+const finishLiveProgressAtGlobalDeadline = async (progress, questions, now = new Date()) => {
+  const answeredIds = new Set(progress.responses.map((response) => String(response.question)));
+  const remaining = questions
+    .filter((question) => !answeredIds.has(String(question._id)))
+    .map((question) => ({
+      question: question._id,
+      questionType: question.type,
+      answer: '',
+      isCorrect: question.type === 'mcq' ? false : null,
+      points: 0,
+      maxMarks: Number(question.marks || 0),
+      timedOut: true,
+      elapsedSeconds: 0,
+      submittedAt: now
+    }));
+  if (remaining.length) progress.responses.push(...remaining);
+  progress.status = 'completed';
+  progress.completedAt = now;
+  progress.awaitingNextQuestion = false;
+  progress.questionDeadline = null;
+  await progress.save();
+  return progress;
+};
+
 const getLiveProgressPayload = (progress, questions) => ({
   currentQuestionIndex: progress.currentQuestionIndex,
   questionStartedAt: progress.questionStartedAt,
   questionDeadline: progress.questionDeadline,
+  globalDeadline: progress.globalDeadline,
   awaitingNextQuestion: progress.awaitingNextQuestion,
   status: progress.status,
   completed: progress.status === 'completed',
@@ -2036,6 +2061,9 @@ const startLiveQuizProgress = async (req, res, next) => {
       return res.status(409).json({ success: false, message: 'This quiz has already been submitted.' });
     }
 
+    const quizStart = new Date(activeSession.loginTime || activeSession.createdAt || Date.now());
+    const globalDeadline = new Date(quizStart.getTime() + Number(quiz.timeLimit || 1) * 60 * 1000);
+
     let progress = await QuizLiveProgress.findOne({ quiz: quiz._id, student: req.user.id });
     if (!progress) {
       const startedAt = new Date();
@@ -2045,15 +2073,28 @@ const startLiveQuizProgress = async (req, res, next) => {
         currentQuestionIndex: 0,
         questionStartedAt: startedAt,
         questionDeadline: getQuestionDeadline(questions[0], startedAt),
+        globalDeadline,
         responses: [],
         totalScore: 0,
         awaitingNextQuestion: false,
         status: 'in_progress'
       });
-    } else if (progress.status === 'in_progress' && !progress.awaitingNextQuestion && !progress.questionStartedAt) {
-      progress.questionStartedAt = new Date();
-      progress.questionDeadline = getQuestionDeadline(questions[progress.currentQuestionIndex], progress.questionStartedAt);
-      await progress.save();
+    } else {
+      let changed = false;
+      if (!progress.globalDeadline) {
+        progress.globalDeadline = globalDeadline;
+        changed = true;
+      }
+      if (progress.status === 'in_progress' && !progress.awaitingNextQuestion && !progress.questionStartedAt) {
+        progress.questionStartedAt = new Date();
+        progress.questionDeadline = getQuestionDeadline(questions[progress.currentQuestionIndex], progress.questionStartedAt);
+        changed = true;
+      }
+      if (changed) await progress.save();
+    }
+
+    if (progress.status === 'in_progress' && progress.globalDeadline && Date.now() >= new Date(progress.globalDeadline).getTime()) {
+      await finishLiveProgressAtGlobalDeadline(progress, questions);
     }
 
     return res.status(200).json({
@@ -2081,6 +2122,11 @@ const recordLiveQuizAnswer = async (req, res, next) => {
     if (progress.status !== 'in_progress') {
       return res.status(409).json({ success: false, message: 'This quiz round has already finished.' });
     }
+    const requestTime = new Date();
+    if (progress.globalDeadline && requestTime.getTime() >= new Date(progress.globalDeadline).getTime()) {
+      await finishLiveProgressAtGlobalDeadline(progress, questions, requestTime);
+      return res.status(200).json({ success: true, timedOut: true, globalExpired: true, completed: true, progress: getLiveProgressPayload(progress, questions) });
+    }
     if (progress.awaitingNextQuestion) {
       return res.status(409).json({ success: false, message: 'View the live rankings before moving to the next question.' });
     }
@@ -2098,7 +2144,7 @@ const recordLiveQuizAnswer = async (req, res, next) => {
 
     const now = new Date();
     const deadlinePassed = Boolean(progress.questionDeadline && now.getTime() > new Date(progress.questionDeadline).getTime());
-    const timedOut = Boolean(req.body.timedOut) || deadlinePassed;
+    const timedOut = deadlinePassed;
     const answer = timedOut ? '' : String(req.body.answer || '').trim();
     const isCorrect = question.type === 'mcq'
       ? (!timedOut && gradeMCQAnswer(answer, question.correctAnswer, question.marks).isCorrect)
@@ -2110,6 +2156,7 @@ const recordLiveQuizAnswer = async (req, res, next) => {
 
     const response = {
       question: question._id,
+      questionType: question.type,
       answer,
       isCorrect,
       points,
@@ -2169,6 +2216,10 @@ const advanceLiveQuizQuestion = async (req, res, next) => {
 
     if (progress.status === 'completed') {
       return res.status(200).json({ success: true, completed: true, progress: getLiveProgressPayload(progress, questions) });
+    }
+    if (progress.globalDeadline && Date.now() >= new Date(progress.globalDeadline).getTime()) {
+      await finishLiveProgressAtGlobalDeadline(progress, questions);
+      return res.status(200).json({ success: true, completed: true, globalExpired: true, progress: getLiveProgressPayload(progress, questions) });
     }
     if (!progress.awaitingNextQuestion) {
       return res.status(409).json({ success: false, message: 'Answer the current question before advancing.' });
@@ -2237,6 +2288,7 @@ const getLiveQuizLeaderboard = async (req, res, next) => {
           department: row.student.department || '',
           avatar: row.student.avatar || row.student.profileImage || null,
           points: Number(row.totalScore || 0),
+          pendingReview: responses.filter((item) => item.questionType === 'short').length,
           questionsAnswered: responses.length,
           correctAnswers: correctCount,
           elapsedSeconds,
