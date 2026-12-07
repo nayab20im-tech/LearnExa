@@ -2,6 +2,7 @@ const Submission = require('../models/Submission.model');
 const ActivityLog = require('../models/ActivityLog.model');
 const Quiz = require('../models/Quiz.model');
 const Question = require('../models/Question.model');
+const QuizLiveProgress = require('../models/QuizLiveProgress.model');
 
 const {
   evaluateShortAnswer,
@@ -240,8 +241,66 @@ const submitQuiz = async (
       elapsedTime >
       limitMs + 45 * 1000;
 
-    const suppliedAnswers =
-      Array.isArray(answers)
+    const hasIndividualTimers = quizQuestions.some(
+      (question) => Number(question.timeLimitSeconds || 0) > 0
+    );
+
+    let liveProgress = null;
+    if (hasIndividualTimers) {
+      liveProgress = await QuizLiveProgress.findOne({
+        quiz: quizId,
+        student: req.user.id
+      });
+
+      if (liveProgress && liveProgress.status !== 'completed') {
+        const globalDeadline = safeStartTime.getTime() + limitMs;
+        if (Date.now() >= globalDeadline) {
+          const answeredIds = new Set(
+            liveProgress.responses.map((response) => String(response.question))
+          );
+          const missingResponses = quizQuestions
+            .filter((question) => !answeredIds.has(String(question._id)))
+            .map((question) => ({
+              question: question._id,
+              answer: '',
+              isCorrect: question.type === 'mcq' ? false : null,
+              points: 0,
+              maxMarks: Number(question.marks || 0),
+              timedOut: true,
+              elapsedSeconds: 0,
+              submittedAt: new Date()
+            }));
+
+          if (missingResponses.length) {
+            liveProgress.responses.push(...missingResponses);
+          }
+          liveProgress.status = 'completed';
+          liveProgress.completedAt = new Date();
+          liveProgress.awaitingNextQuestion = false;
+          liveProgress.questionDeadline = null;
+          await liveProgress.save();
+        } else {
+          return res.status(409).json({
+            success: false,
+            message: 'Complete each timed question and its live ranking round before submitting this quiz.'
+          });
+        }
+      }
+
+      if (!liveProgress) {
+        return res.status(409).json({
+          success: false,
+          message: 'The timed quiz session is missing. Reopen the quiz before submitting.'
+        });
+      }
+    }
+
+    const suppliedAnswers = hasIndividualTimers
+      ? liveProgress.responses.map((response) => ({
+          questionId: String(response.question),
+          answer: response.answer
+        }))
+      : Array.isArray(answers)
         ? answers
         : [];
 
