@@ -72,6 +72,7 @@ const QuizAttempt = () => {
   const [liveLeaderboard, setLiveLeaderboard] = useState([]);
   const [liveView, setLiveView] = useState('question');
   const [liveCountdown, setLiveCountdown] = useState(null);
+  const [serverClockOffset, setServerClockOffset] = useState(0);
   const [liveBusy, setLiveBusy] = useState(false);
   const hasIndividualTimers = questions.some(
     (item) => Number(item.timeLimitSeconds || 0) > 0
@@ -282,6 +283,8 @@ const QuizAttempt = () => {
         if (loadedQuestions.some((item) => Number(item.timeLimitSeconds || 0) > 0)) {
           const liveResponse = await api.post(`/quizzes/${quizId}/live/start`);
           restoredLiveProgress = liveResponse.data?.progress || null;
+          const liveServerTime = new Date(liveResponse.data?.serverTime || Date.now()).getTime();
+          setServerClockOffset(liveServerTime - Date.now());
           (restoredLiveProgress?.responses || []).forEach((response) => {
             restoredAnswers[response.questionId] = response.answer || '';
           });
@@ -979,7 +982,7 @@ const QuizAttempt = () => {
           `/quizzes/${quizId}/live/answer`,
           {
             questionId: currentQuestion._id,
-            answer: timedOut ? '' : String(answers[currentQuestion._id] || '').trim()
+            answer: String(answers[currentQuestion._id] || '').trim()
           }
         );
         setLiveProgress(data.progress);
@@ -1017,6 +1020,9 @@ const QuizAttempt = () => {
   const advanceLiveRound = useCallback(async () => {
     const { data } = await api.post(`/quizzes/${quizId}/live/advance`);
     setLiveProgress(data.progress);
+    if (data.serverTime) {
+      setServerClockOffset(new Date(data.serverTime).getTime() - Date.now());
+    }
     if (data.completed) {
       setLiveView('leaderboard');
       setLiveCountdown(null);
@@ -1076,7 +1082,8 @@ const QuizAttempt = () => {
 
     let interval;
     const tick = () => {
-      const remaining = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
+      const serverNow = Date.now() + serverClockOffset;
+      const remaining = Math.max(0, Math.ceil((deadline - serverNow) / 1000));
       setLiveCountdown(remaining);
       if (remaining <= 0) {
         window.clearInterval(interval);
@@ -1091,6 +1098,7 @@ const QuizAttempt = () => {
     liveView,
     quiz,
     saveLiveAnswer,
+    serverClockOffset,
     sessionReady,
     submitting
   ]);
