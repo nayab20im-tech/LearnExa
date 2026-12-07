@@ -26,7 +26,8 @@ const createEmptyMcqQuestion = () => ({
   text: '',
   options: ['', ''],
   answer: '',
-  marks: 1
+  marks: 1,
+  timeLimitSeconds: 0
 });
 
 const createEmptyShortQuestion = () => ({
@@ -34,7 +35,8 @@ const createEmptyShortQuestion = () => ({
   text: '',
   rubric: '',
   hint: '',
-  marks: 5
+  marks: 5,
+  timeLimitSeconds: 0
 });
 
 const CreateQuiz = () => {
@@ -178,6 +180,11 @@ const CreateQuiz = () => {
         return `Question ${questionNumber} must have at least 0.5 marks.`;
       }
 
+      const questionTimer = Number(question.timeLimitSeconds || 0);
+      if (!Number.isInteger(questionTimer) || questionTimer < 0 || questionTimer > 600 || (questionTimer > 0 && questionTimer < 5)) {
+        return `Question ${questionNumber} timer must be 0 (off) or between 5 and 600 seconds.`;
+      }
+
       if (question.type === 'mcq') {
         const cleanedOptions = question.options.map((option) =>
           option.trim()
@@ -265,6 +272,7 @@ const CreateQuiz = () => {
         type: question.type,
         text: question.text.trim(),
         marks: Number(question.marks),
+        timeLimitSeconds: Number(question.timeLimitSeconds) || 0,
         orderIndex: questionIndex,
 
         ...(question.type === 'mcq'
@@ -441,7 +449,8 @@ const CreateQuiz = () => {
             ''
         ),
         hint: String(question.hint || ''),
-        marks: Number(question.marks) || 5
+        marks: Number(question.marks) || 5,
+        timeLimitSeconds: Number(question.timeLimitSeconds) || 0
       };
     }
 
@@ -463,7 +472,8 @@ const CreateQuiz = () => {
       text: String(questionText),
       options,
       answer,
-      marks: Number(question.marks) || 1
+      marks: Number(question.marks) || 1,
+      timeLimitSeconds: Number(question.timeLimitSeconds) || 0
     };
   };
 
@@ -1361,6 +1371,29 @@ const CreateQuiz = () => {
                         }
                         className="rounded-3"
                       />
+                    </Form.Group>
+
+                    <Form.Group className="mb-3">
+                      <Form.Label className="fw-bold d-flex align-items-center gap-2">
+                        <span>⏱</span> Individual Question Timer
+                      </Form.Label>
+                      <Form.Control
+                        type="number"
+                        min="5"
+                        max="600"
+                        step="1"
+                        value={question.timeLimitSeconds || ''}
+                        onChange={(event) =>
+                          updateQuestion(questionIndex, {
+                            timeLimitSeconds: event.target.value === '' ? 0 : Number(event.target.value)
+                          })
+                        }
+                        placeholder="No timer"
+                        className="rounded-3"
+                      />
+                      <Form.Text className="text-muted">
+                        Set 5–600 seconds for this question. Leave empty for no individual timer. When enabled, the question locks automatically and a live ranking round appears.
+                      </Form.Text>
                     </Form.Group>
 
                     {question.type === 'mcq' && (
