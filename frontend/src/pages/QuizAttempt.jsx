@@ -889,11 +889,23 @@ const QuizAttempt = () => {
           )
         };
 
-        const { data } =
-          await api.post(
-            '/submissions',
-            payload
-          );
+        let submissionResponse;
+        try {
+          submissionResponse = await api.post('/submissions', payload);
+        } catch (firstAttemptError) {
+          // A browser countdown can hit zero just before the server deadline.
+          // Retry once after the authoritative deadline rather than stranding the attempt.
+          const deadlineRace =
+            hasIndividualTimers &&
+            timeLeft <= 0 &&
+            firstAttemptError.response?.status === 409;
+
+          if (!deadlineRace) throw firstAttemptError;
+
+          await new Promise((resolve) => window.setTimeout(resolve, 1100));
+          submissionResponse = await api.post('/submissions', payload);
+        }
+        const { data } = submissionResponse;
 
         await api
           .post('/activity/end', {
@@ -949,6 +961,7 @@ const QuizAttempt = () => {
       copyAttemptCount,
       focusLossCount,
       incidentFlags,
+      hasIndividualTimers,
       lockCount,
       navigate,
       questions,
@@ -956,6 +969,7 @@ const QuizAttempt = () => {
       quizId,
       sessionReady,
       startedAt,
+      timeLeft,
       tabSwitchCount,
       warnings
     ]
