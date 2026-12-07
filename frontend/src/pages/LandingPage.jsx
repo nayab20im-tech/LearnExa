@@ -165,6 +165,20 @@ export default function LandingPage() {
         </div>
       </header>
 
+      <button
+        type="button"
+        className="le-join-floating"
+        onClick={() => navigate('/join')}
+        aria-label="Join a quiz with an access code without logging in"
+      >
+        <span className="le-join-floating-icon"><FaKey /></span>
+        <span className="le-join-floating-copy">
+          <strong>Join a quiz</strong>
+          <small>Have an access code?</small>
+        </span>
+        <FaArrowRight className="le-join-floating-arrow" />
+      </button>
+
       <main id="top">
         <section className="le-hero">
           <div className="le-hero-backdrop" aria-hidden="true">
