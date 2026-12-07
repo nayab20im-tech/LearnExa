@@ -49,6 +49,14 @@ const guestRouteAllowed = (req, guestQuizId) => {
     return true;
   }
 
+  if (method === 'POST' && path === `/api/quizzes/${guestQuizId}/live/start`) return true;
+
+  if (method === 'POST' && path === `/api/quizzes/${guestQuizId}/live/answer`) return true;
+
+  if (method === 'POST' && path === `/api/quizzes/${guestQuizId}/live/advance`) return true;
+
+  if (method === 'GET' && path === `/api/quizzes/${guestQuizId}/live/leaderboard`) return true;
+
   if (
     method === 'POST' &&
     path === '/api/submissions' &&
