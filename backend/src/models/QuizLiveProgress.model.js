@@ -2,6 +2,7 @@ const mongoose = require('mongoose');
 
 const liveAnswerSchema = new mongoose.Schema({
   question: { type: mongoose.Schema.Types.ObjectId, ref: 'Question', required: true },
+  questionType: { type: String, enum: ['mcq', 'short'], default: 'mcq' },
   answer: { type: String, default: '' },
   isCorrect: { type: Boolean, default: null },
   points: { type: Number, default: 0 },
