@@ -1590,6 +1590,7 @@ const QuizAttempt = () => {
                   <strong>{student.name}</strong>
                   <b>{Number(student.points || 0).toFixed(1)} <small>pts</small></b>
                   <span>{student.correctAnswers} correct · {student.questionsAnswered}/{questions.length} answered</span>
+                  {student.pendingReview > 0 && <em>{student.pendingReview} short answer{student.pendingReview === 1 ? '' : 's'} pending teacher review</em>}
                   {String(student.studentId) === String(storedSessionUser?._id) && <label>YOU</label>}
                 </article>
               ))}
@@ -1606,7 +1607,7 @@ const QuizAttempt = () => {
                 <span className={`live-round-row-rank rank-${student.rank}`}>{student.rank}</span>
                 <div className="live-round-row-name">
                   <strong>{student.name}{String(student.studentId) === String(storedSessionUser?._id) ? ' · You' : ''}</strong>
-                  <small>{student.status === 'completed' ? 'Finished' : `Question ${Math.min(student.currentQuestionIndex + 1, questions.length)}`} · {student.questionsAnswered} answered</small>
+                  <small>{student.status === 'completed' ? 'Finished' : `Question ${Math.min(student.currentQuestionIndex + 1, questions.length)}`} · {student.questionsAnswered} answered{student.pendingReview > 0 ? ` · ${student.pendingReview} pending review` : ''}</small>
                 </div>
                 <span className="live-round-row-points">{Number(student.points || 0).toFixed(1)} <small>pts</small></span>
                 <span className="live-round-row-correct">{student.correctAnswers} correct</span>
@@ -1714,7 +1715,7 @@ const QuizAttempt = () => {
                             )
                           }
                           disabled={
-                            submitting
+                            submitting || liveBusy || (hasIndividualTimers && liveCountdown === 0)
                           }
                         >
                           <span className="option-letter">
@@ -1771,7 +1772,7 @@ const QuizAttempt = () => {
                       )
                     }
                     disabled={
-                      submitting
+                      submitting || liveBusy || (hasIndividualTimers && liveCountdown === 0)
                     }
                   />
 
@@ -1833,7 +1834,9 @@ const QuizAttempt = () => {
                     !answers[
                       question._id
                     ] ||
-                    submitting
+                    submitting ||
+                    liveBusy ||
+                    hasIndividualTimers
                   }
                 >
                   <FaTimes />
