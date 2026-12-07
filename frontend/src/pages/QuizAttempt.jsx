@@ -1072,10 +1072,7 @@ const QuizAttempt = () => {
       ? new Date(liveProgress.questionDeadline).getTime()
       : null;
 
-    if (!deadline) {
-      setLiveCountdown(null);
-      return undefined;
-    }
+    if (!deadline) return undefined;
 
     let interval;
     const tick = () => {
@@ -1591,7 +1588,7 @@ const QuizAttempt = () => {
                   <b>{Number(student.points || 0).toFixed(1)} <small>pts</small></b>
                   <span>{student.correctAnswers} correct · {student.questionsAnswered}/{questions.length} answered</span>
                   {student.pendingReview > 0 && <em>{student.pendingReview} short answer{student.pendingReview === 1 ? '' : 's'} pending teacher review</em>}
-                  {String(student.studentId) === String(storedSessionUser?._id) && <label>YOU</label>}
+                  {String(student.studentId) === String(storedSessionUser?._id || storedSessionUser?.id) && <label>YOU</label>}
                 </article>
               ))}
             </div>
