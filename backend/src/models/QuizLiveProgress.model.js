@@ -17,6 +17,7 @@ const quizLiveProgressSchema = new mongoose.Schema({
   currentQuestionIndex: { type: Number, default: 0 },
   questionStartedAt: { type: Date, default: Date.now },
   questionDeadline: { type: Date, default: null },
+  globalDeadline: { type: Date, default: null },
   awaitingNextQuestion: { type: Boolean, default: false },
   responses: { type: [liveAnswerSchema], default: [] },
   totalScore: { type: Number, default: 0 },
