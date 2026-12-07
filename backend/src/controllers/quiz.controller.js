@@ -4,6 +4,8 @@ const Subject = require('../models/Subject.model');
 const crypto = require('crypto');
 const User = require('../models/User.model');
 const Submission = require('../models/Submission.model');
+const QuizLiveProgress = require('../models/QuizLiveProgress.model');
+const { gradeMCQAnswer } = require('../services/grading.service');
 
 const {
   notifyManyStudents
@@ -700,6 +702,7 @@ const createQuiz = async (req, res, next) => {
         ).trim();
 
         const marks = Number(question.marks);
+        const timeLimitSeconds = Number(question.timeLimitSeconds || 0);
 
         if (!text) {
           const validationError = new Error(
@@ -708,6 +711,12 @@ const createQuiz = async (req, res, next) => {
 
           validationError.statusCode = 400;
 
+          throw validationError;
+        }
+
+        if (!Number.isFinite(timeLimitSeconds) || timeLimitSeconds < 0 || timeLimitSeconds > 600 || (timeLimitSeconds > 0 && timeLimitSeconds < 5)) {
+          const validationError = new Error(`Question ${index + 1} timer must be 0 (off) or between 5 and 600 seconds.`);
+          validationError.statusCode = 400;
           throw validationError;
         }
 
@@ -775,6 +784,7 @@ const createQuiz = async (req, res, next) => {
             ).trim(),
 
             marks,
+            timeLimitSeconds,
 
             orderIndex:
               question.orderIndex ?? index
@@ -795,6 +805,7 @@ const createQuiz = async (req, res, next) => {
           ).trim(),
 
           marks,
+          timeLimitSeconds,
 
           orderIndex:
             question.orderIndex ?? index
@@ -1114,6 +1125,7 @@ const updateQuiz = async (req, res, next) => {
           ).trim();
 
           const marks = Number(question.marks);
+          const timeLimitSeconds = Number(question.timeLimitSeconds || 0);
 
           if (!text) {
             const validationError = new Error(
@@ -1122,6 +1134,12 @@ const updateQuiz = async (req, res, next) => {
 
             validationError.statusCode = 400;
 
+            throw validationError;
+          }
+
+          if (!Number.isFinite(timeLimitSeconds) || timeLimitSeconds < 0 || timeLimitSeconds > 600 || (timeLimitSeconds > 0 && timeLimitSeconds < 5)) {
+            const validationError = new Error(`Question ${index + 1} timer must be 0 (off) or between 5 and 600 seconds.`);
+            validationError.statusCode = 400;
             throw validationError;
           }
 
@@ -1189,6 +1207,7 @@ const updateQuiz = async (req, res, next) => {
               ).trim(),
 
               marks,
+              timeLimitSeconds,
 
               orderIndex:
                 question.orderIndex ?? index
@@ -1209,6 +1228,7 @@ const updateQuiz = async (req, res, next) => {
             ).trim(),
 
             marks,
+            timeLimitSeconds,
 
             orderIndex:
               question.orderIndex ?? index
@@ -1948,10 +1968,312 @@ const uploadQuizAttachment = async (
   }
 };
 
+
+const getOrderedQuizQuestions = (quizId) =>
+  Question.find({ quiz: quizId }).sort({ orderIndex: 1 });
+
+const getQuestionDeadline = (question, startedAt = new Date()) => {
+  const seconds = Number(question?.timeLimitSeconds || 0);
+  return seconds > 0 ? new Date(startedAt.getTime() + seconds * 1000) : null;
+};
+
+const getLiveProgressPayload = (progress, questions) => ({
+  currentQuestionIndex: progress.currentQuestionIndex,
+  questionStartedAt: progress.questionStartedAt,
+  questionDeadline: progress.questionDeadline,
+  awaitingNextQuestion: progress.awaitingNextQuestion,
+  status: progress.status,
+  completed: progress.status === 'completed',
+  totalQuestions: questions.length,
+  answeredQuestions: progress.responses.length,
+  score: Number(progress.totalScore || 0),
+  responses: progress.responses.map((response) => ({
+    questionId: response.question.toString(),
+    answer: response.answer,
+    isCorrect: response.isCorrect,
+    points: response.points,
+    timedOut: response.timedOut
+  }))
+});
+
+/**
+ * Start or resume the timed, question-by-question live round.
+ * POST /api/quizzes/:id/live/start
+ */
+const startLiveQuizProgress = async (req, res, next) => {
+  try {
+    const quiz = await Quiz.findById(req.params.id);
+    if (!quiz || quiz.status !== 'published') {
+      return res.status(404).json({ success: false, message: 'Published quiz not found.' });
+    }
+
+    if (req.user.isGuest && String(req.user.guestQuizId) !== String(quiz._id)) {
+      return res.status(403).json({ success: false, message: 'This guest session is not assigned to this quiz.' });
+    }
+
+    const questions = await getOrderedQuizQuestions(quiz._id);
+    if (!questions.length || !questions.some((question) => Number(question.timeLimitSeconds) > 0)) {
+      return res.status(400).json({ success: false, message: 'This quiz does not use individual question timers.' });
+    }
+
+    const activeSession = await require('../models/ActivityLog.model').findOne({
+      userId: req.user.id,
+      quizId: quiz._id,
+      isQuizSession: true,
+      monitoringStatus: { $ne: 'completed' }
+    }).sort({ createdAt: -1 });
+
+    if (!activeSession) {
+      return res.status(403).json({ success: false, message: 'Open the quiz with its access code before starting the timed round.' });
+    }
+
+    if (activeSession.isLocked) {
+      return res.status(423).json({ success: false, message: 'This quiz is locked by the integrity monitor.' });
+    }
+
+    const existingSubmission = await Submission.exists({ student: req.user.id, quiz: quiz._id });
+    if (existingSubmission) {
+      return res.status(409).json({ success: false, message: 'This quiz has already been submitted.' });
+    }
+
+    let progress = await QuizLiveProgress.findOne({ quiz: quiz._id, student: req.user.id });
+    if (!progress) {
+      const startedAt = new Date();
+      progress = await QuizLiveProgress.create({
+        quiz: quiz._id,
+        student: req.user.id,
+        currentQuestionIndex: 0,
+        questionStartedAt: startedAt,
+        questionDeadline: getQuestionDeadline(questions[0], startedAt),
+        responses: [],
+        totalScore: 0,
+        awaitingNextQuestion: false,
+        status: 'in_progress'
+      });
+    } else if (progress.status === 'in_progress' && !progress.awaitingNextQuestion && !progress.questionStartedAt) {
+      progress.questionStartedAt = new Date();
+      progress.questionDeadline = getQuestionDeadline(questions[progress.currentQuestionIndex], progress.questionStartedAt);
+      await progress.save();
+    }
+
+    return res.status(200).json({
+      success: true,
+      progress: getLiveProgressPayload(progress, questions),
+      serverTime: new Date()
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+/**
+ * Store one answer on the server before the live leaderboard is shown.
+ * POST /api/quizzes/:id/live/answer
+ */
+const recordLiveQuizAnswer = async (req, res, next) => {
+  try {
+    const quiz = await Quiz.findById(req.params.id);
+    if (!quiz) return res.status(404).json({ success: false, message: 'Quiz not found.' });
+
+    const questions = await getOrderedQuizQuestions(quiz._id);
+    const progress = await QuizLiveProgress.findOne({ quiz: quiz._id, student: req.user.id });
+    if (!progress) return res.status(404).json({ success: false, message: 'Timed quiz session not found. Reopen the quiz.' });
+    if (progress.status !== 'in_progress') {
+      return res.status(409).json({ success: false, message: 'This quiz round has already finished.' });
+    }
+    if (progress.awaitingNextQuestion) {
+      return res.status(409).json({ success: false, message: 'View the live rankings before moving to the next question.' });
+    }
+
+    const index = progress.currentQuestionIndex;
+    const question = questions[index];
+    if (!question || String(question._id) !== String(req.body.questionId)) {
+      return res.status(409).json({ success: false, message: 'The active question has changed. Refresh the quiz to continue.' });
+    }
+
+    const alreadyRecorded = progress.responses.some((response) => String(response.question) === String(question._id));
+    if (alreadyRecorded) {
+      return res.status(409).json({ success: false, message: 'This question has already been locked.' });
+    }
+
+    const now = new Date();
+    const deadlinePassed = Boolean(progress.questionDeadline && now.getTime() > new Date(progress.questionDeadline).getTime());
+    const timedOut = Boolean(req.body.timedOut) || deadlinePassed;
+    const answer = timedOut ? '' : String(req.body.answer || '').trim();
+    const isCorrect = question.type === 'mcq'
+      ? (!timedOut && gradeMCQAnswer(answer, question.correctAnswer, question.marks).isCorrect)
+      : null;
+    const points = question.type === 'mcq' && isCorrect ? Number(question.marks) : 0;
+    const elapsedSeconds = progress.questionStartedAt
+      ? Math.max(0, Math.round((now.getTime() - new Date(progress.questionStartedAt).getTime()) / 1000))
+      : 0;
+
+    const response = {
+      question: question._id,
+      answer,
+      isCorrect,
+      points,
+      maxMarks: Number(question.marks || 0),
+      timedOut,
+      elapsedSeconds,
+      submittedAt: now
+    };
+
+    const updated = await QuizLiveProgress.findOneAndUpdate(
+      {
+        _id: progress._id,
+        currentQuestionIndex: index,
+        awaitingNextQuestion: false,
+        'responses.question': { $ne: question._id }
+      },
+      {
+        $push: { responses: response },
+        $inc: { totalScore: points },
+        $set: {
+          awaitingNextQuestion: true,
+          questionDeadline: null,
+          lastAnsweredAt: now
+        }
+      },
+      { new: true }
+    );
+
+    if (!updated) {
+      return res.status(409).json({ success: false, message: 'This answer was already received. Refresh the live rankings.' });
+    }
+
+    return res.status(200).json({
+      success: true,
+      timedOut,
+      pointsAwarded: points,
+      awaitingNextQuestion: true,
+      progress: getLiveProgressPayload(updated, questions)
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+/**
+ * Start the next timer only after the participant has seen the round board.
+ * POST /api/quizzes/:id/live/advance
+ */
+const advanceLiveQuizQuestion = async (req, res, next) => {
+  try {
+    const quiz = await Quiz.findById(req.params.id);
+    if (!quiz) return res.status(404).json({ success: false, message: 'Quiz not found.' });
+
+    const questions = await getOrderedQuizQuestions(quiz._id);
+    const progress = await QuizLiveProgress.findOne({ quiz: quiz._id, student: req.user.id });
+    if (!progress) return res.status(404).json({ success: false, message: 'Timed quiz session not found.' });
+
+    if (progress.status === 'completed') {
+      return res.status(200).json({ success: true, completed: true, progress: getLiveProgressPayload(progress, questions) });
+    }
+    if (!progress.awaitingNextQuestion) {
+      return res.status(409).json({ success: false, message: 'Answer the current question before advancing.' });
+    }
+
+    const nextIndex = progress.currentQuestionIndex + 1;
+    if (nextIndex >= questions.length) {
+      progress.status = 'completed';
+      progress.completedAt = new Date();
+      progress.awaitingNextQuestion = false;
+      progress.questionDeadline = null;
+      await progress.save();
+      return res.status(200).json({ success: true, completed: true, progress: getLiveProgressPayload(progress, questions) });
+    }
+
+    const startedAt = new Date();
+    progress.currentQuestionIndex = nextIndex;
+    progress.questionStartedAt = startedAt;
+    progress.questionDeadline = getQuestionDeadline(questions[nextIndex], startedAt);
+    progress.awaitingNextQuestion = false;
+    await progress.save();
+
+    return res.status(200).json({
+      success: true,
+      completed: false,
+      progress: getLiveProgressPayload(progress, questions),
+      serverTime: startedAt
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+/**
+ * Pollable live standings, scoped to one quiz.
+ * GET /api/quizzes/:id/live/leaderboard
+ */
+const getLiveQuizLeaderboard = async (req, res, next) => {
+  try {
+    const quiz = await Quiz.findById(req.params.id).select('title createdBy');
+    if (!quiz) return res.status(404).json({ success: false, message: 'Quiz not found.' });
+
+    if (req.user.role === 'Teacher' && String(quiz.createdBy) !== String(req.user.id)) {
+      return res.status(403).json({ success: false, message: 'You cannot view this quiz leaderboard.' });
+    }
+
+    const ownProgress = await QuizLiveProgress.exists({ quiz: quiz._id, student: req.user.id });
+    if (req.user.role === 'Student' && !ownProgress) {
+      return res.status(403).json({ success: false, message: 'Join this quiz before viewing its live rankings.' });
+    }
+
+    const rows = await QuizLiveProgress.find({ quiz: quiz._id })
+      .populate('student', 'name rollNo department avatar profileImage isGuest')
+      .lean();
+
+    const leaderboard = rows
+      .filter((row) => row.student)
+      .map((row) => {
+        const responses = row.responses || [];
+        const correctCount = responses.filter((item) => item.isCorrect === true).length;
+        const elapsedSeconds = responses.reduce((total, item) => total + Number(item.elapsedSeconds || 0), 0);
+        return {
+          studentId: String(row.student._id),
+          name: row.student.name,
+          rollNo: row.student.rollNo || (row.student.isGuest ? 'Guest' : 'N/A'),
+          department: row.student.department || '',
+          avatar: row.student.avatar || row.student.profileImage || null,
+          points: Number(row.totalScore || 0),
+          questionsAnswered: responses.length,
+          correctAnswers: correctCount,
+          elapsedSeconds,
+          currentQuestionIndex: row.currentQuestionIndex,
+          status: row.status,
+          lastUpdatedAt: row.updatedAt
+        };
+      })
+      .sort((a, b) =>
+        b.points - a.points ||
+        b.correctAnswers - a.correctAnswers ||
+        a.elapsedSeconds - b.elapsedSeconds ||
+        a.name.localeCompare(b.name)
+      )
+      .map((entry, index) => ({ ...entry, rank: index + 1 }));
+
+    return res.status(200).json({
+      success: true,
+      quiz: { _id: quiz._id, title: quiz.title },
+      totalQuestions: (await getOrderedQuizQuestions(quiz._id)).length,
+      leaderboard,
+      updatedAt: new Date()
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+
 module.exports = {
   getQuizzes,
   getQuizById,
   createGuestQuizSession,
+  startLiveQuizProgress,
+  recordLiveQuizAnswer,
+  advanceLiveQuizQuestion,
+  getLiveQuizLeaderboard,
   findQuizByAccessCode,
   accessQuiz,
   regenerateQuizAccessCode,
