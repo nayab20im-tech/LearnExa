@@ -1509,7 +1509,7 @@ const QuizAttempt = () => {
         {hasIndividualTimers && liveCountdown !== null && (
           <div className={`quiz-timer live-question-clock ${liveCountdown <= 10 ? 'is-low' : ''}`}>
             <FaClock />
-            <div><small>Question locks in</small><strong>{`00:${String(liveCountdown).padStart(2, '0')}`}</strong></div>
+            <div><small>Question locks in</small><strong>{`${String(Math.floor(liveCountdown / 60)).padStart(2, '0')}:${String(liveCountdown % 60).padStart(2, '0')}`}</strong></div>
           </div>
         )}
       </div>
@@ -1849,7 +1849,7 @@ const QuizAttempt = () => {
                       hasIndividualTimers ? saveLiveAnswer() : submitQuiz(false)
                     }
                     disabled={
-                      submitting
+                      submitting || liveBusy || (hasIndividualTimers && liveCountdown === 0)
                     }
                   >
                     {submitting ? (
@@ -1875,7 +1875,7 @@ const QuizAttempt = () => {
                       hasIndividualTimers ? saveLiveAnswer() : setCurrentQ((value) => Math.min(value + 1, questions.length - 1))
                     }
                     disabled={
-                      submitting
+                      submitting || liveBusy || (hasIndividualTimers && liveCountdown === 0)
                     }
                   >
                     {hasIndividualTimers ? 'Lock answer & view rankings' : 'Next question'}
